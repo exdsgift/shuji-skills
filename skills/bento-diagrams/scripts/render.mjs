@@ -1,12 +1,14 @@
 // Render a bento diagram's .drawio file: finish its model, check every page, and write previews of both themes.
 //
-//   node render.mjs picture.drawio [--out DIR] [--zoom cellId|words,...] [--scale 2]
+//   node render.mjs picture.drawio [--out DIR] [--check] [--zoom cellId|words,...] [--scale 2]
 //
 // The .drawio is the deliverable, so whatever must hold in the draw.io editor is fixed in the model itself, in place:
 // every arrow label gets a background sized to its measured words (draw.io sizes it from a fallback font and leaves
 // the line touching the letters), and every shadow becomes the soft one (draw.io's default is a hard offset that
 // glows in the dark theme). Then each page is exported as draw.io draws it, checked with the text as a browser lays it
-// out, and previewed, in a temporary folder unless --out names one. Needs Node 18+, the draw.io desktop app and Chrome
+// out, and previewed. Everything a run delivers (the .drawio, the light and dark SVG and PNG) lands in one folder, the
+// source's own unless --out names one; save.mjs then moves that folder to its final place. --check stops before the
+// screenshots: the model is finished, exported and checked, the fastest loop while editing. Needs Node 18+, the draw.io desktop app and Chrome
 // or Edge; set DRAWIO or CHROME when either is somewhere unusual. The fonts come from ../assets/fonts (Instrument Sans
 // and IBM Plex Mono, OFL-1.1). Exits 1 while a check finds a problem or cannot run: a picture is done when it prints
 // "overlap check: clean" for every page.
@@ -14,7 +16,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
-import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -45,16 +46,15 @@ const SOFT_SHADOW = "shadowColor=light-dark(#000000,#000000);shadowOpacity=8;sha
 const args = process.argv.slice(2);
 const option = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
 const input = args.find((a, i) => !a.startsWith("--") && !["--out", "--zoom", "--scale"].includes(args[i - 1]));
+const checkOnly = args.includes("--check");
 const scale = Number(option("--scale")) || 2;
 const zoom = (option("--zoom") || "").split(",").map((s) => s.trim()).filter(Boolean);
 if (!input || !input.endsWith(".drawio") || !fs.existsSync(input)) {
-  console.error("usage: node render.mjs picture.drawio [--out DIR] [--zoom cellId|words,...] [--scale 2]");
+  console.error("usage: node render.mjs picture.drawio [--out DIR] [--check] [--zoom cellId|words,...] [--scale 2]");
   process.exit(2);
 }
 const name = path.basename(input, ".drawio");
-// one folder per file, so two pictures with the same name rendered at once never share previews
-const key = crypto.createHash("sha1").update(path.resolve(input)).digest("hex").slice(0, 8);
-const outDir = path.resolve(option("--out") || path.join(os.tmpdir(), "bento-preview", `${name}-${key}`));
+const outDir = path.resolve(option("--out") || path.dirname(input));
 fs.mkdirSync(outDir, { recursive: true });
 
 const chrome = (argv) => {
@@ -480,6 +480,7 @@ async function checkPage(meta, zoom, rules) {
 }
 
 // 5. Each page: export it, embed the fonts, check it, preview it.
+if (outDir !== path.dirname(path.resolve(input))) fs.copyFileSync(input, path.join(outDir, path.basename(input)));
 const faces = fontFaces([["Instrument Sans", "instrument-sans"], ["IBM Plex Mono", "ibm-plex-mono"]]);
 const found = new Set();
 let failed = problems.length > 0;
@@ -555,13 +556,13 @@ pages.forEach((p, i) => {
   };
   const themeCss = (theme, extra = "") => `body{margin:0;overflow:hidden;color-scheme:${theme};background:light-dark(#FFFFFF,#000000)}`
     + `svg{display:block;${extra}color-scheme:${theme}!important}`;
-  for (const theme of ["light", "dark"]) {
+  for (const theme of checkOnly ? [] : ["light", "dark"]) {
     const png = path.join(outDir, `${name}${suffix}-${theme}.png`);
     if (shot(png, themeCss(theme), scale, w, h)) console.log(`${label}preview: ${png} (${Math.round(w * scale)} x ${Math.round(h * scale)} px)`);
     else { console.error(`${label}no ${theme} preview; is ${CHROME} Chrome or Edge? Set CHROME.`); failed = true; }
   }
   // a close-up of each cell asked for, at 3x, to read small text without an image tool
-  for (const z of (result && result.zooms) || []) {
+  for (const z of (!checkOnly && result && result.zooms) || []) {
     if (!z) continue;
     found.add(z.id);
     const slug = z.id.replace(/[^\w-]+/g, "_").slice(0, 40);
@@ -577,7 +578,7 @@ pages.forEach((p, i) => {
     for (const x of issues) console.error(`  ${x}`);
   } else console.log(`${label}overlap check: clean`);
 });
-for (const z of zoom) if (!found.has(z)) console.warn(`zoom: no cell "${z}" (an id, or words a cell shows)`);
+for (const z of checkOnly ? [] : zoom) if (!found.has(z)) console.warn(`zoom: no cell "${z}" (an id, or words a cell shows)`);
 if (problems.length) {
   console.error(`model: ${problems.length} problem${problems.length > 1 ? "s" : ""}`);
   for (const x of problems) console.error(`  ${x}`);

@@ -4,7 +4,7 @@
 //   node icon.mjs lobe:<slug> [#hex]     an AI brand from LobeHub, <slug>-color when it exists (https://icons.lobehub.com)
 //   node icon.mjs si:<slug>              any other brand from Simple Icons, in its brand colour (https://simpleicons.org)
 //
-// Needs Node 18+ and the network; each SVG is kept in the system temp folder so a second run needs neither. The
+// Needs Node 18+ and the network; each SVG is kept in ~/.cache/shuji/bento-diagrams/icons so a second run needs neither. The
 // packages are pinned, so a glyph stays the one that was reviewed; raise the versions on purpose, then look again.
 import fs from "node:fs";
 import os from "node:os";
@@ -28,7 +28,7 @@ const get = async (url) => {
     process.exit(1);
   }
 };
-const cache = path.join(os.tmpdir(), "bento-icons", `${source}-${source === "si" ? "" : (source === "lucide" ? LUCIDE : LOBE).replace(/\W+/g, "_") + "-"}${name}.svg`);
+const cache = path.join(os.homedir(), ".cache", "shuji", "bento-diagrams", "icons", `${source}-${source === "si" ? "" : (source === "lucide" ? LUCIDE : LOBE).replace(/\W+/g, "_") + "-"}${name}.svg`);
 let svg = fs.existsSync(cache) ? fs.readFileSync(cache, "utf8") : null;
 if (!svg) {
   // LobeHub keeps the brand colours in <slug>-color: try it first

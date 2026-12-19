@@ -75,7 +75,7 @@ node scripts/render.mjs pr-body.md --destination pr
 
 The first checks one diagram, the second every block of a description drafted in a file. The script lints the source
 for GitHub, parses it with Pele, draws it with the same Mermaid.js GitHub uses (fetched once, about 5 MB, checked
-against its hash) and writes a preview in GitHub's light and dark theme. Look at both: Mermaid's layout is not Pele's,
+against its hash) and writes a preview in GitHub's light and dark theme into the draft folder, for looking only (delete the folder after). Look at both: Mermaid's layout is not Pele's,
 so only the preview shows a crossing or a label far from its edge. Without a browser it says what it skipped.
 
 ## Flowchart: who calls whom

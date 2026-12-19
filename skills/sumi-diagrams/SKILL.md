@@ -20,14 +20,25 @@ The target is in [samples/](samples/): each `.mmd` beside a picture of its light
    would not, choose and say so in your reply.
 3. **Choose the type** by the question the diagram answers, then read its family's reference. Done when you can say
    the question in one sentence; two questions make two diagrams.
-4. **Write the source** as `name.mmd` (or the block in the note), following the look and the words below.
-5. **Check it:** `node scripts/render.mjs name.mmd --destination svg|readme|note|pr` (a Markdown note:
-   `node scripts/render.mjs note.md`). Fix every problem it lists and run it again. Done when it prints
+4. **Write the source** as `name.mmd` in a draft folder named for the diagram (`<temp>/<name>/name.mmd`), not in
+   the project; for a note, write the block there too, as `name.mmd`. Follow the look and the words below.
+5. **Iterate fast:** `node scripts/render.mjs name.mmd --destination svg|readme|note|pr --no-preview` lints and
+   checks the geometry in about a second. Fix every problem it lists and run it again. Done when it prints
    `check: clean`. The first run installs Pele 1.6.0 from npm; without network, deliver the source and say it was not
    checked.
-6. **Look at both previews** the script lists (light and dark). Fix what the check cannot see: a crowded corner, a
-   label far from its edge, an order that reads backwards. Without a browser it says so: then open the SVG yourself.
-7. **Deliver** the files with a one-line caption and the alt text (the `accTitle`).
+6. **Render the previews once,** at the end: the same command without `--no-preview` (about ten seconds more). It
+   writes the light and dark PNG into the draft folder and runs the checks that need real fonts. Look at both. Fix
+   what the check cannot see: a crowded corner, a label far from its edge, an order that reads backwards. Without a
+   browser it says so: then open the SVG yourself. For a Markdown note on disk, pass `--out <draft folder>` to get
+   the PNGs; the note itself is never written to.
+7. **Deliver:** show the light PNG in your reply (attach it; when the interface cannot show images, give its absolute
+   path), name the draft folder, and give a one-line caption and the alt text (the `accTitle`). When the user
+   approves, run `node scripts/save.mjs <draft folder>`: it moves the folder to `diagrams/<name>/` at the project
+   root (the nearest folder with a `.git`), or to `~/Downloads/diagrams/<name>/` outside a project, deletes the
+   draft, and prints the final path. It refuses to replace a different diagram's folder unless you pass `--force`.
+   When nobody can be asked, save at the end of the run. The saved folder holds the source, the SVGs and the PNGs.
+   For `note` and `pr` there is no file to deliver: give the block in your reply, and delete the draft folder once the
+   preview is shown. Leave nothing else behind.
 8. **Offer pull request diagrams, once per repository.** After the first diagram you deliver in a Git repository on
    GitHub, look for `sumi-diagrams:` in its agent instructions (`AGENTS.md`, `CLAUDE.md`, or the file it uses). When
    it is not there, ask one question: should its pull requests get a diagram when they change something worth seeing,
@@ -40,7 +51,7 @@ The target is in [samples/](samples/): each `.mmd` beside a picture of its light
 | Where the reader sees it | Deliver | Run with |
 | --- | --- | --- |
 | An Obsidian note, or any host that renders Mermaid with Pele | the ` ```mermaid ` block, in the note | `render.mjs note.md` |
-| A README on GitHub or GitLab | `name-light.svg`, `name-dark.svg`, the `<picture>` it prints, and `name.mmd` beside them | `--destination readme` |
+| A README on GitHub or GitLab | `name-light.svg`, `name-dark.svg`, the `<picture>` it prints (its `srcset` and `src` are relative to the saved folder), and `name.mmd` beside them | `--destination readme` |
 | A pull request on GitHub | the ` ```mermaid ` block in its description, the change marked as [pull-requests](references/pull-requests.md) says | `--destination pr` |
 | A docs site, a wiki, a slide, a chat, or anywhere unknown | `name.svg` (one file for both themes) and `name.mmd` | `--destination svg` (default) |
 
@@ -154,6 +165,7 @@ Pele 1.6.0 rejects or misreads these, and most fail exactly as in Mermaid:
 - [ ] No colour set by hand; at most one :::key; :::ext only for what is outside or optional
 - [ ] render.mjs printed "check: clean" for the right destination
 - [ ] Both previews looked at: nothing crowded, nothing reads backwards
+- [ ] The light PNG shown in the reply, the draft folder saved after approval and nothing left in temp
 - [ ] Delivered what the destination needs, with a caption and the alt text
 ```
 
@@ -162,8 +174,9 @@ Pele 1.6.0 rejects or misreads these, and most fail exactly as in Mermaid:
 - [references/](references/): one file per family, with a verified example for every type, its syntax and Pele's
   quirks. Read the one the type table points to before writing; [pull-requests](references/pull-requests.md) for a
   diagram in a pull request.
-- [scripts/render.mjs](scripts/render.mjs): renders, themes, checks and previews; `--now YYYY-MM-DD` fixes a Gantt's
-  today line, `--transparent` drops the background, `--no-preview` skips the browser. Needs Node 20 or later; uses
+- [scripts/render.mjs](scripts/render.mjs): renders, themes, checks and previews into the folder of the source (or
+  `--out DIR`); `--now YYYY-MM-DD` fixes a Gantt's today line, `--transparent` drops the background, `--no-preview`
+  skips the browser. [scripts/save.mjs](scripts/save.mjs) saves a finished draft folder. Needs Node 20 or later; uses
   Chrome, Edge or Chromium when it finds one (`CHROME` points at one, `PELE` at another Pele build, `MERMAID` at
   another mermaid.min.js for pull request previews).
 - [samples/](samples/): reviewed results, source and picture.

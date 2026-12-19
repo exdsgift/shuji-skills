@@ -178,7 +178,15 @@ syntax at line 3, column 39: Parse error on line 3:
 check: failed
 ```
 
-It exits with 1 until it prints `check: clean`.
+It exits with 1 until it prints `check: clean`. While editing, `--no-preview` skips the browser and finishes in about a
+second; the previews are rendered once at the end.
+
+## Where the files go
+
+The agent drafts in a temporary folder and shows the light PNG in the chat. When you approve, `scripts/save.mjs` moves
+the whole folder to `diagrams/<name>/` at the root of your project (`~/Downloads/diagrams/<name>/` outside a project):
+the Mermaid source and both themes as SVG and PNG. The draft is deleted and nothing else is left in temp. A diagram
+for a note or a pull request has no file: the block goes in the reply.
 
 ## Facts, not inventions
 

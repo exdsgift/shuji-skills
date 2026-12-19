@@ -117,8 +117,14 @@ overlap check: 4 problems
   the page has 64 px of empty space on the right and 38 on the opposite side: resize the background to the picture
 ```
 
-It exits with 1 until every page prints `overlap check: clean`. The `.drawio` is what you keep; the previews of both
-themes it writes are only for looking.
+It exits with 1 until every page prints `overlap check: clean`. While editing, `--check` runs the same check without the
+screenshots, and the full run happens once at the end.
+
+## Where the files go
+
+The agent drafts in a temporary folder and shows the light PNG in the chat. When you approve, `scripts/save.mjs` moves
+the whole folder to `diagrams/<name>/` at the root of your project (`~/Downloads/diagrams/<name>/` outside a project):
+the editable `.drawio` and both themes as SVG and PNG. The draft is deleted and nothing else is left in temp.
 
 ## No AI slop
 

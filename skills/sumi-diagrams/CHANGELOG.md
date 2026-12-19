@@ -3,6 +3,17 @@
 What changed in sumi-diagrams, newest first. There are no version numbers: each push to `main` is a release, and
 `npx skills update` or `claude plugin update shuji@shuji` brings it.
 
+## 2026-12-19
+
+- Every run delivers one folder: the Mermaid source, the SVGs and the light and dark PNG. The agent drafts in a
+  temporary folder, shows the light PNG in the chat, and after your approval `scripts/save.mjs` saves it as
+  `diagrams/<name>/` at the root of your project (`~/Downloads/diagrams/<name>/` outside one) and deletes the draft.
+  Previews no longer pile up in the system temp folder. A note or a pull request diagram has no file: the block goes
+  in the reply, and the preview is deleted.
+- The agent iterates with `--no-preview` (about a second) and renders the previews once at the end.
+- The Pele and Mermaid cache moved to `~/.cache/shuji/sumi-diagrams/` (`PELE_CACHE` still overrides it); the old
+  `~/.cache/sumi-diagrams/` is no longer used and can be deleted, and Pele installs again once.
+
 ## 2026-10-18
 
 ### Reporting a defect

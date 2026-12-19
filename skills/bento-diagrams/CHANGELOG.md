@@ -3,6 +3,19 @@
 What changed in bento-diagrams, newest first. There are no version numbers: each push to `main` is a release, and
 `npx skills update` or `claude plugin update shuji@shuji` brings it.
 
+## 2026-12-19
+
+- Every run delivers one folder: the `.drawio`, and both themes as SVG and PNG. The agent drafts in a temporary
+  folder, shows the light PNG in the chat, and after your approval `scripts/save.mjs` saves it as `diagrams/<name>/`
+  at the root of your project (`~/Downloads/diagrams/<name>/` outside one) and deletes the draft. Previews no longer
+  pile up in the system temp folder.
+- `render.mjs --check` finishes the model, exports and runs the overlap check without screenshots, for a quick loop
+  while editing; the agent runs the full render once at the end. The agent also measures all legend words in one
+  `measure.mjs` call.
+- The icon cache moved to `~/.cache/shuji/bento-diagrams/icons`; the old folder in the system temp folder is no longer
+  used and can be deleted.
+- The skill's instructions open with the rule itself; the story of the name stays in the README.
+
 ## 2026-10-18
 
 - When something fails because of the skill itself, the agent offers to report it on exdsgift/shuji-skills: it

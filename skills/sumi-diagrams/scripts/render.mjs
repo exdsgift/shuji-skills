@@ -4,13 +4,17 @@
 //   node render.mjs diagram.mmd [--destination svg|readme|note|pr] [--out DIR] [--now YYYY-MM-DD] [--transparent] [--no-preview]
 //   node render.mjs note.md     (checks every ```mermaid block of a Markdown file, as a note; add --destination pr for a PR body)
 //
+// Every file a run delivers lands in one folder, the source's own unless --out names one: the .mmd, the SVGs and the
+// light and dark preview PNGs. save.mjs then moves that folder to its final place.
+//
 // svg     writes diagram.svg: one file that follows the light and the dark theme, on a solid background.
 // readme  writes diagram-light.svg and diagram-dark.svg and prints the <picture> to paste into the README.
-// note    writes no file: the host (Obsidian) draws the block with Pele; the block is checked at note and phone width.
-// pr      writes no file: GitHub draws the block in a pull request with Mermaid.js 12.1.0, which reads the same syntax
+// note    delivers no file: the host (Obsidian) draws the block with Pele; the block is checked at note and phone
+//         width, and a preview PNG goes in the folder for looking only.
+// pr      delivers no file: GitHub draws the block in a pull request with Mermaid.js 12.1.0, which reads the same syntax
 //         as Pele; the block is checked with Pele and previewed with that Mermaid.js in GitHub's light and dark theme.
 //
-// Pele 1.6.0 comes from npm on the first run, into ~/.cache/sumi-diagrams (PELE_CACHE moves it, PELE points at
+// Pele 1.6.0 comes from npm on the first run, into ~/.cache/shuji/sumi-diagrams (PELE_CACHE moves it, PELE points at
 // another build); for pr, Mermaid.js 12.1.0 comes from jsDelivr into the same folder, checked against its SHA-256
 // (MERMAID points at another mermaid.min.js). Previews need Chrome, Edge or Chromium (CHROME points at one); without a
 // browser the checks that need real fonts are skipped and the script says so. Exits 1 while a check finds a problem:
@@ -56,15 +60,16 @@ const name = path.basename(input).replace(/\.(mmd|md)$/, "");
 const outDir = path.resolve(option("--out") || path.dirname(input));
 const now = option("--now") ? new Date(option("--now")) : new Date();
 const transparent = args.includes("--transparent");
-const key = crypto.createHash("sha1").update(path.resolve(input)).digest("hex").slice(0, 8);
-const previewDir = path.join(os.tmpdir(), "sumi-diagrams", `${name}-${key}`);
+// a note is the user's own file: its folder is no place for previews, so they are made only into a folder named with --out
+const previewDir = isMarkdown && !option("--out") ? null : outDir;
+const CACHE = path.join(os.homedir(), ".cache", "shuji", "sumi-diagrams");
 
 // --- Pele -------------------------------------------------------------------------------------------------------
 async function loadPele() {
   let file = process.env.PELE;
   if (file && fs.statSync(file).isDirectory()) file = path.join(file, "dist", "pele.js");
   if (!file) {
-    const cache = process.env.PELE_CACHE || path.join(os.homedir(), ".cache", "sumi-diagrams", `pele-${PELE_VERSION}`);
+    const cache = process.env.PELE_CACHE || path.join(CACHE, `pele-${PELE_VERSION}`);
     file = path.join(cache, "node_modules", "pele", "dist", "pele.js");
     if (!fs.existsSync(file)) {
       console.error(`installing pele@${PELE_VERSION} into ${cache} (first run only)`);
@@ -87,7 +92,7 @@ async function loadPele() {
 // Mermaid.js for the pull request previews: one file, fetched once and checked against its hash
 async function loadMermaid() {
   if (process.env.MERMAID) return process.env.MERMAID;
-  const file = path.join(path.dirname(process.env.PELE_CACHE || path.join(os.homedir(), ".cache", "sumi-diagrams", "x")), `mermaid-${MERMAID.version}.min.js`);
+  const file = path.join(path.dirname(process.env.PELE_CACHE || path.join(CACHE, "x")), `mermaid-${MERMAID.version}.min.js`);
   if (fs.existsSync(file)) return file;
   try {
     console.error(`fetching mermaid@${MERMAID.version} into ${path.dirname(file)} (first pull request only)`);
@@ -401,7 +406,10 @@ async function run() {
     }
     // files
     const written = [];
-    if (destination === "svg" || destination === "readme") fs.mkdirSync(outDir, { recursive: true });
+    if (destination === "svg" || destination === "readme") {
+      fs.mkdirSync(outDir, { recursive: true });
+      if (!isMarkdown && outDir !== path.dirname(path.resolve(input))) fs.copyFileSync(input, path.join(outDir, path.basename(input)));
+    }
     const title = (svg.match(/^<svg[^>]*>\s*<title[^>]*>([^<]*)<\/title>/) || [, name])[1];
     const alt = (svg.match(/^<svg[^>]*>\s*<title[^>]*>[^<]*<\/title>\s*<desc[^>]*>([^<]*)<\/desc>/) || [, title])[1];
     if (destination === "svg") { const f = path.join(outDir, `${name}.svg`); fs.writeFileSync(f, themed(svg, "adaptive")); written.push(f); }
@@ -419,10 +427,10 @@ async function run() {
         if (box.length) {
           fits(box[0], WIDTH.pr, "pull request", problems);
           const shown = Math.ceil(Math.min(box[0], WIDTH.pr)), high = (box[1] * shown) / box[0];
-          fs.mkdirSync(previewDir, { recursive: true });
+          if (previewDir) fs.mkdirSync(previewDir, { recursive: true });
           for (const [mode, theme] of [["light", "default"], ["dark", "dark"]]) {
             const f = path.join(previewDir, `${name}${label ? "-" + (i + 1) : ""}-github-${mode}.png`);
-            if (screenshot(browser, drawn[theme], shown, high, mode === "dark", f, GITHUB[mode], true)) previews.push(f);
+            if (previewDir && screenshot(browser, drawn[theme], shown, high, mode === "dark", f, GITHUB[mode], true)) previews.push(f);
           }
         }
         if (previews.length < 2) notes.push("the browser did not return both GitHub previews: look at the block in the pull request once it is open");
@@ -430,8 +438,8 @@ async function run() {
     } else if (browser) {
       const shown = Math.min(result.width, WIDTH[destination]), high = (result.height * shown) / result.width;
       if (!browserCheck(browser, themed(svg, "light"), shown, problems)) notes.push(`the browser at ${browser} returned nothing: font checks skipped`);
-      fs.mkdirSync(previewDir, { recursive: true });
-      for (const mode of ["light", "dark"]) {
+      if (previewDir) fs.mkdirSync(previewDir, { recursive: true });
+      for (const mode of previewDir ? ["light", "dark"] : []) {
         const f = path.join(previewDir, `${name}${label ? "-" + (i + 1) : ""}-${mode}.png`);
         if (screenshot(browser, themed(svg, "adaptive"), shown, high, mode === "dark", f)) previews.push(f);
       }
@@ -442,6 +450,7 @@ async function run() {
     console.log(`${label}pele ${version} · ${result.type} · ${Math.round(result.width)} x ${Math.round(result.height)} · destination ${destination} (${WIDTH[destination]} px)`);
     for (const f of written) console.log(`wrote ${path.relative(process.cwd(), f) || f}`);
     if (previews.length) console.log(`previews: ${previews.join("  ")}`);
+    else if (browser && !previewDir) notes.push("no previews: pass --out DIR, a draft folder, to get the PNGs of a note");
     if (destination === "pr" && !isMarkdown) console.log(`paste ${path.basename(input)} into the pull request body as a \`\`\`mermaid block, with a one-line caption`);
     if (destination === "readme") console.log(`<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${name}-dark.svg">\n  <img src="${name}-light.svg" alt="${alt}">\n</picture>`);
     for (const n of [...new Set(notes)]) console.log(`note: ${n}`);
