@@ -5,6 +5,12 @@ What changed in sumi-diagrams, newest first. There are no version numbers: each 
 
 ## 2026-12-19
 
+- Before drawing, the agent settles who reads the diagram, the question it answers, the scope and what to leave out. It asks
+  only what the request leaves open, one question at a time, each with a recommended answer; with nobody to ask it
+  states its assumptions and goes on.
+- For a whole codebase it first maps the parts that run, stores, queues, external services, users and flows, each with
+  its file, into `map.md`, shows a short summary and waits for your yes before drawing. `map.md` is saved with the
+  diagram and updated on later edits.
 - Every run delivers one folder: the Mermaid source, the SVGs and the light and dark PNG. The agent drafts in a
   temporary folder, shows the light PNG in the chat, and after your approval `scripts/save.mjs` saves it as
   `diagrams/<name>/` at the root of your project (`~/Downloads/diagrams/<name>/` outside one) and deletes the draft.

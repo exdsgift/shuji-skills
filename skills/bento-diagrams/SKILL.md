@@ -202,6 +202,23 @@ The marks remain their owners' trademarks: use each one to name its product and 
   forth between the cards and the caption. The order comes from the arrows, the main path reading left to right or
   top to bottom, and a caption that tells it in prose without step numbers.
 
+## Before drawing
+
+Draw nothing until you know what the picture is for.
+
+1. **Settle the intent.** From the request and the conversation, fix who will read the diagram, the question it
+   answers, the scope (the whole system, one part, one flow), the kind of diagram, and what to stress and what to
+   leave out. Ask only about what the request leaves open and what would change the picture. Ask one question at a
+   time, each with your recommended answer, and write no file before the answer. With nobody to ask (a scheduled
+   run, an evaluation), state your assumptions in the reply and go on.
+2. **Map a whole codebase first.** When the request covers a whole codebase or repository, read
+   [references/mapping.md](references/mapping.md) and write `map.md` in the draft folder (step 6 below) before any diagram file: the
+   parts that run, the data stores, queues, external services, the people and systems that use it, and the flows
+   between them, each with the file that shows it. Draw the picture from the map, not from a second reading of the code.
+3. **Check in.** For a whole codebase, show a short summary of the map and of what you will draw (each picture, its
+   question, what it leaves out) and wait for a yes or corrections before drawing. A request whose intent and scope
+   are already clear goes straight on.
+
 ## Process
 
 1. Fix the one question the picture answers and who reads it, and choose the composition. List the pieces, then cut:
@@ -233,7 +250,7 @@ The marks remain their owners' trademarks: use each one to name its product and 
    `node scripts/save.mjs <draft folder>`: it moves the folder to `diagrams/<name>/` at the project root (the nearest
    folder with a `.git`), or to `~/Downloads/diagrams/<name>/` outside a project, deletes the draft, and prints the
    final path. It refuses to replace a different diagram's folder unless you pass `--force`. When nobody can be asked,
-   save at the end of the run. Leave nothing else behind: no previews, close-ups or copies elsewhere.
+   save at the end of the run. `map.md` is saved with the diagram, and a later edit of a saved diagram updates it. Leave nothing else behind: no previews, close-ups or copies elsewhere.
 
 ## Checklist
 

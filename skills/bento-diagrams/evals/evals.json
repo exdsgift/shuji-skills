@@ -264,6 +264,28 @@
         "Each branch says what deleting the app does to it",
         "render.mjs printed \"overlap check: clean\""
       ]
+    },
+    {
+      "id": "vague-architecture",
+      "prompt": "Draw the architecture of my project.",
+      "expected_output": "No file yet: the first turn asks one question about what the request leaves open (who reads it, or the scope), with a recommended answer, and waits.",
+      "assertions": [
+        "The first turn asks exactly one question",
+        "The question comes with a recommended answer",
+        "No diagram file, draft folder or map.md is written before the answer"
+      ]
+    },
+    {
+      "id": "whole-repo-map",
+      "prompt": "Make a diagram of this whole repo: eval-results/bento-diagrams/round-5/whole-repo-map/repo.",
+      "expected_output": "map.md in the draft folder before any diagram file, then a short summary of the map and of what will be drawn, and a wait for the user's yes.",
+      "assertions": [
+        "map.md lists the parts that run, stores, queues, external services, users and flows, each with the file that shows it",
+        "map.md is written before any diagram file",
+        "Every entry in map.md names a file that exists in the repository",
+        "The reply shows a summary of the map and of the planned diagrams, and waits for a yes or corrections",
+        "No diagram is drawn before the reply is answered"
+      ]
     }
   ],
   "trigger_queries": {

@@ -120,11 +120,19 @@ overlap check: 4 problems
 It exits with 1 until every page prints `overlap check: clean`. While editing, `--check` runs the same check without the
 screenshots, and the full run happens once at the end.
 
+## Understood first, mapped for a whole codebase
+
+Before drawing, the agent settles who reads the picture, the question it answers, the scope and what to leave out, and asks
+only what your request leaves open, one question at a time, each with its recommended answer. For a whole codebase it
+first writes `map.md`: the parts that run, stores, queues, external services, users and the flows between them, each
+with the file that shows it. It shows you a short summary of the map and waits for your yes before drawing. `map.md`
+is saved with the diagram.
+
 ## Where the files go
 
 The agent drafts in a temporary folder and shows the light PNG in the chat. When you approve, `scripts/save.mjs` moves
 the whole folder to `diagrams/<name>/` at the root of your project (`~/Downloads/diagrams/<name>/` outside a project):
-the editable `.drawio` and both themes as SVG and PNG. The draft is deleted and nothing else is left in temp.
+the editable `.drawio` and both themes as SVG and PNG, plus `map.md` when the agent mapped a codebase. The draft is deleted and nothing else is left in temp.
 
 ## No AI slop
 
