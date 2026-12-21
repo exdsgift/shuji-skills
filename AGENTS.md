@@ -16,6 +16,14 @@ infrastructure minimal.
   link opens, and labels the issue `bug` and `needs-triage`.
 - Keep `SKILL.md` under 500 lines, with the most important rules at the top. Move details into `references/`, link
   each reference file directly from `SKILL.md`, and say when to read it.
+- `SKILL.md` and `references/` hold instructions only. A skill's name, its story and its philosophy go in its
+  `README.md`.
+- Every diagram skill follows one output standard. The agent drafts in a temporary folder named for the diagram and
+  shows the light PNG in the chat. When the user approves, or at the end of a run with nobody to ask, the whole folder
+  is saved as `diagrams/<name>/` at the root of the current project (the nearest folder with a `.git`), or as
+  `~/Downloads/diagrams/<name>/` outside a project, and the draft is deleted. The folder holds the editable source and
+  the light and dark SVG and PNG. Caches live under `~/.cache/shuji/<skill>/`, and nothing else is left in temp.
+  `scripts/save.mjs` does the saving and is the same file in every diagram skill.
 - Give every skill a `samples/` folder showing what it produces, picked from reviewed evaluation results and
   committed: PNGs for a skill that draws, example outputs in their own format for any other. `SKILL.md` points the
   agent at them, because an example shows the target faster than a description.

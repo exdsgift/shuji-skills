@@ -5,10 +5,9 @@ description: Designs any engineering or software diagram in the bento style, App
 
 # Bento diagrams
 
-A bentō box (弁当) keeps each thing in its own compartment, and the arrangement carries the meaning. A bento diagram
-works the same way: soft grey compartments hold the things, cards say what each thing is, thin arrows say what moves,
-and a few coloured outlines say how a path ends. The look is Apple's system UI, minimal, tidy and quiet. The
-composition changes with the question: a swimlane for who does what, a tree for who reports to whom, nested boxes for
+Each thing sits in its own compartment, and the arrangement carries the meaning: soft grey compartments hold the
+things, cards say what each thing is, thin arrows say what moves, and a few coloured outlines say how a path ends. The
+look is Apple's system UI, minimal, tidy and quiet. The composition changes with the question: a swimlane for who does what, a tree for who reports to whom, nested boxes for
 where things run, a timeline for when.
 
 The target is in [samples/](samples/): reviewed pictures, most named after their composition (`-compact` marks the
@@ -203,6 +202,23 @@ The marks remain their owners' trademarks: use each one to name its product and 
   forth between the cards and the caption. The order comes from the arrows, the main path reading left to right or
   top to bottom, and a caption that tells it in prose without step numbers.
 
+## Before drawing
+
+Draw nothing until you know what the picture is for.
+
+1. **Settle the intent.** From the request and the conversation, fix who will read the diagram, the question it
+   answers, the scope (the whole system, one part, one flow), the kind of diagram, and what to stress and what to
+   leave out. Ask only about what the request leaves open and what would change the picture. Ask one question at a
+   time, each with your recommended answer, and write no file before the answer. With nobody to ask (a scheduled
+   run, an evaluation), state your assumptions in the reply and go on.
+2. **Map a whole codebase first.** When the request covers a whole codebase or repository, read
+   [references/mapping.md](references/mapping.md) and write `map.md` in the draft folder (step 6 below) before any diagram file: the
+   parts that run, the data stores, queues, external services, the people and systems that use it, and the flows
+   between them, each with the file that shows it. Draw the picture from the map, not from a second reading of the code.
+3. **Check in.** For a whole codebase, show a short summary of the map and of what you will draw (each picture, its
+   question, what it leaves out) and wait for a yes or corrections before drawing. A request whose intent and scope
+   are already clear goes straight on.
+
 ## Process
 
 1. Fix the one question the picture answers and who reads it, and choose the composition. List the pieces, then cut:
@@ -221,11 +237,20 @@ The marks remain their owners' trademarks: use each one to name its product and 
    no card and as few other arrows as possible. A label needs a straight stretch of its own: put it where an arrow
    changes compartment or where a column is left free for it, never in a 22 px gap between two cards.
 5. Write the caption, telling the order in prose with no step numbers, and build the legend from what the picture
-   uses, sizing each of its words with `node scripts/measure.mjs`.
-6. Run `node scripts/render.mjs picture.drawio`. It finishes the model in place (label backgrounds, soft shadows),
-   then writes previews of both themes in a temporary folder and checks every page. Read both PNGs, fix what the check or your eye finds, and render again until it prints
-   "overlap check: clean" and both themes look right.
-7. Deliver the `.drawio` file, with the caption and a one-sentence alt text in your reply.
+   uses, sizing every word of it in one `node scripts/measure.mjs` call, not one call per word.
+6. Work in a draft folder named for the picture (`<temp>/<name>/<name>.drawio`), not in the project. Iterate with
+   `node scripts/render.mjs <name>.drawio --check`: it finishes the model in place (label backgrounds, soft shadows),
+   exports and checks every page, and takes no screenshots, so a pass is quick. Fix what it reports and run it again
+   until it prints "overlap check: clean".
+7. Run `node scripts/render.mjs <name>.drawio` once, without `--check`. It writes the light and dark SVG and PNG into
+   the draft folder beside the source. Read both PNGs, and fix what your eye finds (then `--check` again, and the full
+   render once more).
+8. Deliver: show the light PNG in your reply (attach it; when the interface cannot show images, give its absolute
+   path), name the draft folder, and give the caption and a one-sentence alt text. When the user approves, save it with
+   `node scripts/save.mjs <draft folder>`: it moves the folder to `diagrams/<name>/` at the project root (the nearest
+   folder with a `.git`), or to `~/Downloads/diagrams/<name>/` outside a project, deletes the draft, and prints the
+   final path. It refuses to replace a different diagram's folder unless you pass `--force`. When nobody can be asked,
+   save at the end of the run. `map.md` is saved with the diagram, and a later edit of a saved diagram updates it. Leave nothing else behind: no previews, close-ups or copies elsewhere.
 
 ## Checklist
 
@@ -242,6 +267,7 @@ Copy this into your work and tick it for each picture, in both themes:
 - [ ] The legend shows every kind of card, outline and line in the picture, and nothing else
 - [ ] The dark theme has no glow, no invisible logo and no unreadable text
 - [ ] No credit, watermark or tool name anywhere; no buzzword, emoji or sparkle glyph
+- [ ] The light PNG shown in the reply, the draft folder saved after approval, nothing left in temp
 ```
 
 ## Gotchas
@@ -260,6 +286,7 @@ Copy this into your work and tick it for each picture, in both themes:
 - An image of the picture takes its theme from the page around it or from the operating system, so check the themes
   with the previews the script writes, not with an `<img>`.
 - A picture regenerated from scratch loses every hand fix. Once it exists, edit the cells in place.
+- `--zoom` close-ups are for looking: `save.mjs` leaves them out of the saved folder.
 
 ## When the skill is at fault
 

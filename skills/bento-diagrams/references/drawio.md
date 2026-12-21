@@ -588,8 +588,8 @@ soft shadow (`shadowColor=light-dark(#000000,#000000);shadowOpacity=8;shadowOffs
 since draw.io's default is a hard offset that glows in the dark theme, and every tinted logo tile whose mark would fade
 becomes a chip (see "Card"). The picture then looks right in the editor too.
 
-Then, for each page, it exports the picture as draw.io draws it and writes, in a temporary folder of its own (or the one
-given with `--out`) printed as `preview:` lines, `picture.drawio.svg` with the fonts embedded, `picture-light.png` and
+Then, for each page, it exports the picture as draw.io draws it and writes, into the folder of the source (or the one
+given with `--out`, to which it copies the `.drawio`) and prints as `preview:` lines, `picture.drawio.svg` with the fonts embedded, `picture-light.png` and
 `picture-dark.png`, and `picture-light.svg` and `picture-dark.svg`, one theme each with every colour resolved, for a
 page that picks the theme itself (a README's `<picture>`); a file with several pages gets `-p1`, `-p2` and so on. Each page is checked with the text as a
 browser lays it out:
@@ -614,11 +614,13 @@ browser lays it out:
 | "a" reads as AI slop | replace the buzzword with the plain fact, drop the exclamation mark or the emoji |
 
 It exits with 1 while there is a problem, or when the check cannot run; a picture is done only when every page prints
-"overlap check: clean" and both previews look right. The check cannot see a cramped composition, an empty corner, an uneven gap or a pale colour: read
+"overlap check: clean" and both previews look right. `--check` runs everything up to the screenshots (model, export,
+overlap check) and writes no PNG: use it while editing, and the full run once at the end. The check cannot see a cramped composition, an empty corner, an uneven gap or a pale colour: read
 the previews. To read small text, add `--zoom c12,e40` (cell ids, or words a cell shows): it writes a 3x close-up of
 each, in both themes, beside the previews. An id wins over words; words frame the whole card that holds them, its
 tile included, and pick the cell whose words match exactly before one that only contains them. `--scale` sets the previews' resolution (2 by default). It warns about
-any `html=1` and any colour without a `light-dark()` pair. The previews are only for looking: hand over the `.drawio`.
+any `html=1` and any colour without a `light-dark()` pair. The previews are for looking and for showing in chat; the saved folder holds the `.drawio` and both themes as SVG and
+PNG (`scripts/save.mjs`, see SKILL.md).
 
 It needs Node 18 or later, the draw.io desktop app and Chrome or Edge; set `DRAWIO` or `CHROME` when they are
 somewhere unusual. draw.io runs one instance at a time, so an export started while another runs can fail; the script
