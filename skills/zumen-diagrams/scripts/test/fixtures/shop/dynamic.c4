@@ -1,0 +1,73 @@
+views {
+  dynamic view checkout {
+    variant sequence
+    title 'Checkout'
+    customer -> shop.webapp 'Opens the basket'
+    loop 'for each item' {
+      shop.webapp -> shop.api 'Adds the item'
+      shop.api -> shop.db 'Reads the stock'
+    }
+    alt {
+      when 'paying by card' {
+        shop.api -> payments 'Charges the card'
+      }
+      when 'paying on invoice' {
+        shop.api -> shop.jobs 'Queues the invoice'
+      }
+    }
+    opt 'a coupon is set' {
+      shop.api -> shop.db 'Applies the coupon'
+    }
+    shop.api -> shop.webapp 'Confirms the order'
+  }
+
+  dynamic view checkoutPaths {
+    variant diagram
+    title 'Checkout paths'
+    customer -> shop.webapp 'Opens the basket'
+    shop.webapp -> shop.api 'Adds the item'
+    shop.api -> shop.db 'Reads the stock'
+    shop.api -> payments 'Charges the card'
+    shop.api -> shop.webapp 'Confirms the order'
+  }
+
+  dynamic view checkoutDiagram {
+    variant diagram
+    title 'Checkout as paths'
+    customer -> shop.webapp 'Opens the basket'
+    loop 'for each item' {
+      shop.webapp -> shop.api 'Adds the item'
+      shop.api -> shop.db 'Reads the stock'
+    }
+    alt {
+      when 'paying by card' {
+        shop.api -> payments 'Charges the card'
+      }
+      when 'paying on invoice' {
+        shop.api -> shop.jobs 'Queues the invoice'
+      }
+    }
+    opt 'a coupon is set' {
+      shop.api -> shop.db 'Applies the coupon'
+    }
+    shop.api -> shop.webapp 'Confirms the order'
+  }
+
+  dynamic view receipts {
+    variant sequence
+    title 'Receipts'
+    shop.api -> shop.jobs 'Queues the receipt'
+    parallel {
+      shop.worker -> shop.jobs 'Takes the job'
+      shop.worker -> shop.db 'Updates the stock'
+    }
+    alt {
+      when 'the address is known' {
+        shop.worker -> mailer 'Sends the receipt'
+      }
+      else {
+        shop.worker -> shop.db 'Keeps the receipt'
+      }
+    }
+  }
+}

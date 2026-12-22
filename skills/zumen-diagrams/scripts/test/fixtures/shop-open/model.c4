@@ -1,0 +1,66 @@
+model {
+  customer = person 'Customer' {
+    description 'Buys goods from the web shop.'
+  }
+  shop = softwareSystem 'Web Shop' {
+    description 'Lets customers browse, order and pay.'
+    webapp = container 'Web App' {
+      technology 'React'
+      description 'Shows the catalogue and the basket.'
+    }
+    api = container 'API' {
+      technology 'Node.js'
+      description 'Handles orders, stock and accounts.'
+    }
+    recommender = mlModel 'Recommender' {
+      technology 'PyTorch'
+      description 'Ranks products for each customer.'
+    }
+    export = pipeline 'Nightly Export' {
+      technology 'Airflow'
+      description 'Copies the orders into training data.'
+    }
+    banner = widget 'Banner Widget' {
+      technology 'Preact'
+      description 'Shows the current offers.'
+    }
+    db = database 'Shop Database' {
+      technology 'PostgreSQL'
+      description 'Keeps orders, products and accounts.'
+    }
+  }
+
+  customer -> shop.webapp 'Browses and orders' { technology 'HTTPS' }
+  shop.webapp -> shop.api 'Calls' { technology 'JSON/HTTPS' }
+  shop.webapp -> shop.banner 'Embeds'
+  shop.api -> shop.recommender 'Asks for picks' { technology 'gRPC' }
+  shop.api -> shop.db 'Reads and writes' { technology 'SQL' }
+  shop.export -> shop.db 'Reads orders' { technology 'SQL' }
+  shop.export -> shop.recommender 'Retrains' { technology 'S3' }
+}
+views {
+  view zones of shop {
+    title 'Trust zones'
+    include customer
+    group 'Public' {
+      include shop.webapp, shop.banner
+    }
+    group 'Private' {
+      include shop.api
+      group 'Data' {
+        include shop.db
+      }
+    }
+    autoLayout TopBottom
+  }
+  view impact of shop {
+    title 'If the banner widget goes down'
+    include shop.banner, * -> shop.banner
+    autoLayout TopBottom
+  }
+  view kinds of shop {
+    title 'Containers'
+    include *
+    autoLayout TopBottom
+  }
+}

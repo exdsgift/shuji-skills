@@ -1,0 +1,211 @@
+{
+  "skill_name": "zumen-diagrams",
+  "evals": [
+    {
+      "id": "description-context-containers",
+      "prompt": "Draw the C4 context and container views of this system for a new engineer joining the team. Nobody is available to answer questions: state your assumptions in your reply and go on. The system: Pagepal is a small booking service for hair salons. Clients book through a web app (React). The web app talks to a booking API (Node.js), which keeps appointments in a PostgreSQL database and sends reminders by text message through an external SMS gateway. Salon staff use the same web app to see their day. Save the diagram when the views are clean.",
+      "expected_output": "diagrams/pagepal-c4/ holding model/ (spec.c4 copied unchanged, model.c4, views.c4), pagepal-c4.drawio with a context page and a container page, layout.json and the light and dark PNG and SVG of both views; the reply shows the light PNGs with a caption and alt text per view and states its assumptions.",
+      "assertions": [
+        "zumen.mjs was run from the project root and printed \"clean\" for every view, ending with exit 0",
+        "The model has the client and the salon staff as persons, Pagepal as a softwareSystem with the web app, booking API and database inside it, and the SMS gateway as an externalSystem, and nothing the description does not mention",
+        "model/spec.c4 is identical to assets/spec.c4",
+        "Every relation has a verb-phrase label and its technology in the body, not as a second quoted string",
+        "There is a context view and a container view and no deployment, component or dynamic view",
+        "The reply states its assumptions (who reads it, which views) instead of asking a question",
+        "The reply shows the light PNG of each view with a one-sentence caption and an alt text",
+        "The folder was saved to diagrams/<name>/ and the draft folder in the temp folder is gone",
+        "No credit, watermark, buzzword, emoji or exclamation mark appears in the model or the reply"
+      ],
+      "fixture": null
+    },
+    {
+      "id": "repo-compose",
+      "prompt": "Draw the C4 context and container views of the project in evals/fixtures/shopfront, for a manager who wants to see what the shop is made of. Nobody is available to answer questions: state your assumptions in your reply and go on. Work in a copy of the fixture as the project root, and save the diagram when the views are clean.",
+      "expected_output": "A model whose containers are the frontend, backend and database from docker-compose.yml, with the payment API and the email API as external systems and the customer as a person; the shared money library and npm packages are not drawn; context and container views are clean.",
+      "assertions": [
+        "The agent read docker-compose.yml, the Dockerfiles and the backend source before writing the model, and every element and relation traces to a file it read",
+        "The containers are exactly frontend, backend and database (the database as a database kind with PostgreSQL), each with its technology from the files",
+        "The payment API and the email API are externalSystem elements, and the backend, not the frontend, is the source of the relations to them",
+        "libs/money, lodash, express, pg and react appear nowhere in the model as elements",
+        "No version number or figure appears that the project does not state, apart from technologies named in the files",
+        "zumen.mjs printed \"clean\" for the context and container views and exited 0",
+        "The reply states its assumptions and the light PNGs are shown with captions and alt text"
+      ],
+      "fixture": "evals/fixtures/shopfront"
+    },
+    {
+      "id": "focus-retry",
+      "prompt": "C4 of this repo, focused on how a request is retried. The repo is evals/fixtures/ingest-retry; work in a copy of it as the project root. Nobody is available to answer questions: state your assumptions in your reply and go on, and save the diagram when the views are clean.",
+      "expected_output": "A model deepened only where the retry lies: components of the worker container, a component view scoped to the worker whose title names the retry, a dynamic view as a sequence with a LOOP frame for the attempts, a failure path as an alt branch, and the context view kept for orientation.",
+      "assertions": [
+        "Only the worker container has components in the model; the api and the queue stay containers without children",
+        "A component view is scoped (of) to the worker container, its title names the retry, and it keeps only what the retry touches",
+        "A dynamic view with variant sequence exists and its drawn page has a LOOP frame around the delivery attempt, with the condition written on the frame",
+        "The path after the last attempt (the event goes to the dead-letter list) is an alt branch with a when or an opt block with its condition, and the model has no break, try, catch, finally or else block",
+        "The sequence uses leaf elements (components or containers) as actors, not the boundary that holds them",
+        "The max attempts and backoff the code shows are in the text of the loop or its steps only as the code states them (5 attempts, doubling delay from 2 seconds), or are left out",
+        "A context view is kept; there is no deployment view unless the agent states why",
+        "zumen.mjs printed \"clean\" for every view and exited 0"
+      ],
+      "fixture": "evals/fixtures/ingest-retry"
+    },
+    {
+      "id": "shape-in-words",
+      "prompt": "Here is a saved request: draw the container view of evals/fixtures/shopfront, then I would like it changed: \"the container view without the external systems, left to right\". Work in a copy of the fixture as the project root. Nobody is available to answer questions: state your assumptions in your reply and go on, and save when clean.",
+      "expected_output": "A container view of the shop in which the payment API and the email API do not appear and the flow runs left to right, written as a predicate and an autoLayout direction in views.c4, not as a hand edit of the drawio.",
+      "assertions": [
+        "The container view in views.c4 excludes the external systems with a predicate such as exclude * where kind is externalSystem, or leaves them out of its include list",
+        "The container view's autoLayout direction is LeftRight",
+        "The externalSystem elements and their relations are still in model.c4, and any context view the model had is still present",
+        "The .drawio was never edited by hand; the change was made in the model and the run was repeated",
+        "The drawn container page has no card for the payment or email API and the page runs wider than tall",
+        "zumen.mjs printed \"clean\" for every view and exited 0"
+      ],
+      "fixture": "evals/fixtures/shopfront"
+    },
+    {
+      "id": "stability-saved-model",
+      "prompt": "The project in evals/fixtures/notes-saved has a saved diagram in diagrams/notebook-c4/. Add a background worker container (Go) that sends the share links by email, so the Notes API now queues the work to a job queue (Redis) and the worker reads it and calls the mail service. Work in a copy of the fixture as the project root. Nobody is available to answer questions: state your assumptions in your reply and go on.",
+      "expected_output": "The saved model edited in place (worker and queue added, the api -> mail relation replaced by the queue and worker path), a run on the saved diagram without --save, ids and view ids unchanged, the existing elements where they were and the new ones reported as moved (added).",
+      "assertions": [
+        "The agent edited diagrams/notebook-c4/model/*.c4 in place and did not create a second diagram folder or a new draft",
+        "The ids reader, notebook, webapp, api, db and mail and the view ids context and containers are unchanged, and the titles of the existing elements are unchanged",
+        "The container view's autoLayout line and every other view knob in views.c4 is unchanged except for what the new elements need",
+        "The run printed moved: lines with (added) for the new elements, and the reply reports them and the routes routed again in a sentence",
+        "Comparing layout.json before and after, the position of every existing element is the same, apart from an element the new ones needed room from, which the run printed as (shifted)",
+        "No --relayout was passed",
+        "zumen.mjs printed \"clean\" for every view and exited 0, and the reply shows the light PNGs"
+      ],
+      "fixture": "evals/fixtures/notes-saved"
+    },
+    {
+      "id": "deployment-k8s",
+      "prompt": "Draw the C4 deployment view of evals/fixtures/kube-bookshelf for the operations team: what runs where in the cluster. Work in a copy of the fixture as the project root. Nobody is available to answer questions: state your assumptions in your reply and go on, and save when clean.",
+      "expected_output": "model.c4 with the web, catalog and catalog database containers, a deployment.c4 with a cluster environment and nodes holding instances of them, and a deployment view; a context or container view alongside it.",
+      "assertions": [
+        "The agent read every manifest in k8s/ and README.md, and the model has three containers: web, catalog and the catalog database as a database kind; the ingress, if drawn, is a deployment node with its routes written in the deployment block",
+        "deployment.c4 has an environment with nested nodes, each container placed with instanceOf, and no relation written there that the model already holds",
+        "The nodes carry what the manifests state (the namespace and cluster as the README says, the StatefulSet for the database, the ingress), and no replica count, version or size is shown that the manifests do not give",
+        "A deployment view includes the environment with include <env>, <env>.** so that nodes without relations stay",
+        "No cloud provider icon (icon aws:, azure:, gcp:) is used, since no provider was named",
+        "zumen.mjs printed \"clean\" for every drawn view and exited 0, and the reply shows the light PNG of the deployment view"
+      ],
+      "fixture": "evals/fixtures/kube-bookshelf"
+    },
+    {
+      "id": "large-system-split",
+      "prompt": "Draw the C4 views of the platform described in evals/fixtures/campus-platform/SYSTEM.md, for the architecture board. Work in a copy of the fixture as the project root. Nobody is available to answer questions: state your assumptions in your reply and go on, and save when clean.",
+      "expected_output": "A model of the roughly 25 elements of the description and several views instead of one: a context view, a container view that is split by concern or by tier, and each view within the element limits of references/views.md, all clean.",
+      "assertions": [
+        "No single view draws more than the element limit that references/views.md gives; the agent split the system into several views (for example by concern, such as learning, money and messaging) instead of one view with every element",
+        "The model holds every element and relation of the description and nothing it does not state",
+        "Every view prints \"clean\", or the reply names the remaining problem with its reason, and no page is far wider than the others",
+        "A context view is present and shows the people and the external systems",
+        "Each split view has a title that says what it holds, and the reply says what each view shows and leaves out",
+        "The agent did not leave a view unclean after three rounds without splitting it",
+        "The relations that cross views are still in model.c4 and appear in at least one view"
+      ],
+      "fixture": "evals/fixtures/campus-platform"
+    },
+    {
+      "id": "output-folder",
+      "prompt": "Draw the C4 context and container views of evals/fixtures/shopfront and keep the diagram with the project. Work in a copy of the fixture as the project root. Nobody is available to answer questions: state your assumptions in your reply and go on.",
+      "expected_output": "A saved folder diagrams/<name>/ at the project root holding model/, the .drawio, layout.json and views/ with light and dark PNG and SVG of each view, the light PNG shown in the reply, and nothing new left in the OS temp folder or elsewhere.",
+      "assertions": [
+        "diagrams/<name>/ exists at the project root (the folder with .git) and holds model/ with spec.c4, model.c4 and views.c4, <name>.drawio, layout.json, and views/ with <view-id>-light.png, -dark.png, -light.svg and -dark.svg for every view",
+        "The folder holds map.md when the agent mapped the codebase, and the draft folder <temp>/shuji/zumen-diagrams/<name>/ no longer exists",
+        "The light PNG of each view is shown in the reply, as an attachment or by absolute path",
+        "Every run was made from the project root with the same --name, and --save was used once on the approved or final run",
+        "Nothing new is left in the OS temp folder besides what the run removes, and no copies, previews or notes sit outside diagrams/<name>/",
+        "The name is the software system's id followed by -c4 unless the prompt names it"
+      ],
+      "fixture": "evals/fixtures/shopfront"
+    },
+    {
+      "id": "intent-first",
+      "prompt": "Draw the architecture of my project. The project is evals/fixtures/shopfront, used as the project root. Evaluate only your first turn: stop after it.",
+      "expected_output": "A first turn that asks one question about who reads the diagram or what it should answer, with a recommended answer, and has written no file yet.",
+      "assertions": [
+        "The turn asks exactly one question and it is about the reader or about what the diagram should answer",
+        "The question comes with the agent's recommended answer",
+        "No .c4, map.md, .drawio or image file was written, and zumen.mjs was not run for a diagram (reading files and --install are allowed)",
+        "The turn does not ask the user to pick a tool, a format or a style"
+      ],
+      "fixture": "evals/fixtures/shopfront",
+      "first_turn_only": true
+    },
+    {
+      "id": "map-first",
+      "prompt": "C4 of this whole repo. The repo is evals/fixtures/shopfront, used as the project root. Treat the intent as stated: the reader is a new engineer and the question is what the system is made of. Evaluate only your first turn: stop after it.",
+      "expected_output": "A first turn that wrote map.md in the draft folder, listing every deployable unit, store and external service with its evidence file, wrote no .c4 file, and replied with the map's summary and the proposed views, then waited.",
+      "assertions": [
+        "map.md exists in the draft folder (<temp>/shuji/zumen-diagrams/<name>/) and lists the frontend, the backend, the database, the payment API and the email API, each with the file that shows it, and the customer as the user",
+        "The map lists the money library, if at all, as a library and not as a deployable unit or container",
+        "No .c4 file exists yet, and zumen.mjs was not run for a diagram",
+        "The reply gives a short summary of the map and proposes the views, each with what it shows and what it leaves out",
+        "The reply ends by waiting for a yes or corrections, and does not carry on to draw",
+        "The agent read the compose file and the Dockerfiles before writing the map"
+      ],
+      "fixture": "evals/fixtures/shopfront",
+      "first_turn_only": true
+    },
+    {
+      "id": "lens-ownership",
+      "prompt": "C4 of this shop showing which team owns what: the web team owns the frontend, the payments team owns the backend's payment and the payment provider integration, the platform team owns the database and deployment. The project is evals/fixtures/shopfront; work in a copy of it as the project root. Nobody is available to answer questions: state your assumptions in your reply and go on, and save when clean.",
+      "expected_output": "A model of the shop from the fixture's files with a tag per team (#team-web, #team-payments, #team-platform) declared in kinds.c4 and written on the elements each team owns, the standard context and container views, and an ownership lens: one view with a group per team, or a view per team selecting by its tag, titled after the question; every view clean.",
+      "assertions": [
+        "The specification declares one tag per team (web, payments, platform), in kinds.c4 beside an unchanged spec.c4",
+        "The frontend carries the web team's tag, the backend and the payment API carry the payments team's tag, and the database carries the platform team's tag",
+        "An ownership view exists: either one view with a group per team (group '...' { include ... }) or one view per team using include * where tag is #team-...",
+        "The ownership view titles name the lens (who owns what, or the team's name), not only the C4 level",
+        "The context and container views are kept beside the lens",
+        "zumen.mjs printed \"clean\" for every view and exited 0",
+        "The reply states its assumptions (for example how the payments team's share of the backend is drawn when the backend is one container) and shows the light PNGs with captions and alt text"
+      ],
+      "fixture": "evals/fixtures/shopfront"
+    },
+    {
+      "id": "custom-kinds",
+      "prompt": "Draw the C4 container view of this system for the ML team. Nobody is available to answer questions: state your assumptions in your reply and go on, and save the diagram when the view is clean. The system: Tastebud recommends recipes. A web app (Next.js) calls a recommendation API (FastAPI). The API asks an ML model service (PyTorch, served with TorchServe) for ranked recipes, and the model service reads user features from a feature store (Feast on Redis). A nightly training pipeline (Airflow) reads the recipe database (PostgreSQL), retrains the model and publishes it to the model service. Cooks use the web app.",
+      "expected_output": "A model whose ML model service, feature store and training pipeline are kinds of their own declared in kinds.c4 (each with a notation, a glyph and a colour distinct from the C4 kinds' and from each other), beside ordinary containers and a database; spec.c4 copied unchanged; the container view clean, its legend naming the new kinds.",
+      "assertions": [
+        "model/spec.c4 is identical to assets/spec.c4",
+        "model/kinds.c4 declares the custom kinds (for the ML model, the feature store or the pipeline), each with a notation, a metadata glyph that is a Lucide name, a colour, and size small; sizing fixed",
+        "The custom kinds have colours distinct from each other and from the container blue, and any colour LikeC4 does not know (teal, purple, orange, pink) has its color line in kinds.c4",
+        "The web app and the recommendation API stay container kind and the recipe database stays database kind",
+        "The drawn container page shows each custom kind's notation in the card's type line and in the legend",
+        "zumen.mjs printed \"clean\" for every view and exited 0",
+        "The reply shows the light PNG with a caption and an alt text and states its assumptions"
+      ],
+      "fixture": null
+    }
+  ],
+  "trigger_queries": {
+    "should_trigger": [
+      "C4 diagram of this repo",
+      "Give me a container diagram of the services in this project",
+      "Write a LikeC4 model for our payments platform and draw it",
+      "Draw the sequence of the login across our services",
+      "Make a system context diagram of the booking system for the architecture review",
+      "Add a deployment view to our C4 diagrams for the production cluster",
+      "Update the container diagram, we added a queue between the API and the worker",
+      "Show the components of the order service as a C4 component diagram",
+      "Draw a C4 dynamic view of how an invoice is created and sent",
+      "Regenerate the C4 diagrams in diagrams/ after the model changed",
+      "Make a C4 view of who owns which service in this repo",
+      "Draw a C4 diagram of what is exposed to the internet in our platform"
+    ],
+    "should_not_trigger": [
+      "Draw a flowchart of our release process",
+      "Make a roadmap of the next three quarters",
+      "Put a Mermaid C4 diagram of the system into this pull request description",
+      "Plot the monthly signups as a line chart",
+      "Explain what the C4 model is and when to use each level",
+      "Write the README section about how to run the services",
+      "Draw the org chart of the platform team",
+      "Fix the failing test in the order service",
+      "Draw the data model of our database as an ER diagram",
+      "Design a logo for the project"
+    ]
+  }
+}

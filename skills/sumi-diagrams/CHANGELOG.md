@@ -3,6 +3,10 @@
 What changed in sumi-diagrams, newest first. There are no version numbers: each push to `main` is a release, and
 `npx skills update` or `claude plugin update shuji@shuji` brings it.
 
+## 2026-12-22
+
+- A C4 diagram wanted as a picture or a .drawio now goes to the new zumen-diagrams skill; C4 as Mermaid text stays here.
+
 ## 2026-12-19
 
 - Before drawing, the agent settles who reads the diagram, the question it answers, the scope and what to leave out. It asks

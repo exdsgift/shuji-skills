@@ -23,7 +23,8 @@ infrastructure minimal.
   is saved as `diagrams/<name>/` at the root of the current project (the nearest folder with a `.git`), or as
   `~/Downloads/diagrams/<name>/` outside a project, and the draft is deleted. The folder holds the editable source and
   the light and dark SVG and PNG. Caches live under `~/.cache/shuji/<skill>/`, and nothing else is left in temp.
-  `scripts/save.mjs` does the saving and is the same file in every diagram skill.
+  `scripts/save.mjs` does the saving and is the same file in bento and sumi; zumen saves with `zumen.mjs --save`,
+  which also keeps its model and layout.
 - Give every skill a `samples/` folder showing what it produces, picked from reviewed evaluation results and
   committed: PNGs for a skill that draws, example outputs in their own format for any other. `SKILL.md` points the
   agent at them, because an example shows the target faster than a description.
@@ -96,6 +97,8 @@ Instructions for completing the task, with an example when helpful.
 - When `.claude-plugin/marketplace.json` or a skill's folder changes, run `claude plugin validate .`.
 - When `LICENSE` changes or a skill is added, check that every copy matches the root:
   `for f in skills/*/LICENSE; do cmp -s LICENSE "$f" || echo "$f differs"; done`.
+- When bento-diagrams or zumen-diagrams changes its fonts, check that zumen carries the same files:
+  `for f in skills/bento-diagrams/assets/fonts/*.woff2; do cmp -s "$f" "skills/zumen-diagrams/assets/fonts/$(basename "$f")" || echo "$f differs"; done`.
 - For a new or substantially changed skill, run its evaluations, or at least a representative request, and look at
   the results.
 - Run `git diff --check` and review the changed files. Report any check that could not run. There is no

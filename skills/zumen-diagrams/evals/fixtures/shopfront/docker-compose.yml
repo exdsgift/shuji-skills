@@ -1,0 +1,21 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://shop:shop@db:5432/shop
+      PAYMENT_API_URL: https://api.payflow.example/v1
+      MAIL_API_URL: https://api.mailbird.example/v3
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+volumes:
+  dbdata:

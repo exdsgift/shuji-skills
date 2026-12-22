@@ -1,0 +1,25 @@
+deployment {
+  environment prod 'Production' {
+    cluster = node 'Kubernetes Cluster' {
+      style { border dashed }
+      web = node 'Web Pods' {
+        instanceOf shop.webapp
+      }
+      app = node 'API Pods' {
+        instanceOf shop.api
+        instanceOf shop.worker
+      }
+    }
+    dbhost = node 'Managed Database' {
+      instanceOf shop.db
+    }
+  }
+  prod.cluster.web.webapp -> prod.cluster.app.worker 'Hands off jobs' { technology 'AMQP' }
+}
+views {
+  deployment view production {
+    title 'Production'
+    include prod, prod.**
+    autoLayout LeftRight
+  }
+}

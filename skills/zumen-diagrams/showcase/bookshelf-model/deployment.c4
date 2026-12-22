@@ -1,0 +1,26 @@
+deployment {
+  environment prod 'Bookshelf cluster' {
+    node cluster 'Kubernetes cluster' {
+      technology 'bookshelf namespace'
+      node ingress 'Ingress' {
+        technology 'books.example.com'
+        description 'Sends /api to catalog, the rest to web.'
+        metadata { glyph 'globe' }
+      }
+      node webpods 'Web, 2 replicas' {
+        technology 'Deployment'
+        instanceOf bookshelf.web
+      }
+      node catalogpods 'Catalog, 3 replicas' {
+        technology 'Deployment'
+        instanceOf bookshelf.catalog
+      }
+      node dbset 'Catalog DB, 1 replica' {
+        technology 'StatefulSet, 10Gi'
+        instanceOf bookshelf.catalogdb
+      }
+    }
+  }
+  prod.cluster.ingress -> prod.cluster.webpods 'Routes / to' { technology 'HTTP' }
+  prod.cluster.ingress -> prod.cluster.catalogpods 'Routes /api to' { technology 'HTTP' }
+}

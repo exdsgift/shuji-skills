@@ -1,0 +1,33 @@
+model {
+  customer = person 'Customer' {
+    description 'Browses products and places orders.'
+  }
+  shop = softwareSystem 'Shopfront' {
+    description 'A small web shop with card payment and receipts.'
+    webapp = container 'Web App' {
+      technology 'React'
+      description 'Shows products and sends orders.'
+      metadata { glyph 'app-window' }
+    }
+    api = container 'API' {
+      technology 'Node.js'
+      description 'Serves products, takes orders, charges and mails.'
+    }
+    db = database 'Shop Database' {
+      technology 'PostgreSQL'
+      description 'Keeps the orders.'
+    }
+  }
+  payments = externalSystem 'Payment Provider' {
+    description 'Charges the customer cards.'
+  }
+  mailer = externalSystem 'Email Service' {
+    description 'Sends the receipts.'
+  }
+
+  customer -> shop.webapp 'Browses and orders' { technology 'HTTP' }
+  shop.webapp -> shop.api 'Calls' { technology 'JSON/HTTP' }
+  shop.api -> shop.db 'Reads and writes' { technology 'SQL' }
+  shop.api -> payments 'Charges cards' { technology 'HTTPS' }
+  shop.api -> mailer 'Sends receipts' { technology 'HTTPS' }
+}

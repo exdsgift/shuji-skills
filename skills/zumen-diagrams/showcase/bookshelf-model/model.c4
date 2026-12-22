@@ -1,0 +1,24 @@
+model {
+  reader = person 'Reader' {
+    description 'Browses the book catalogue.'
+  }
+  bookshelf = softwareSystem 'Bookshelf' {
+    description 'A book catalogue.'
+    web = container 'Web' {
+      technology 'Web front end'
+      description 'Serves the catalogue pages.'
+      metadata { glyph 'app-window' }
+    }
+    catalog = container 'Catalog' {
+      technology 'HTTP service'
+      description 'Serves the books through an API.'
+    }
+    catalogdb = database 'Catalog Database' {
+      technology 'PostgreSQL'
+      description 'Keeps the books.'
+    }
+  }
+  reader -> bookshelf.web 'Browses books' { technology 'HTTPS' }
+  bookshelf.web -> bookshelf.catalog 'Calls' { technology 'HTTP' }
+  bookshelf.catalog -> bookshelf.catalogdb 'Reads and writes' { technology 'SQL' }
+}
