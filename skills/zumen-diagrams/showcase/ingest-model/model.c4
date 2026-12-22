@@ -1,0 +1,49 @@
+model {
+  producer = externalSystem 'Event Producer' {
+    description 'Sends events to the ingest service.'
+  }
+  ingest = softwareSystem 'Event Ingest' {
+    description 'Accepts events and delivers them to a partner.'
+    api = container 'API' {
+      technology 'Node.js'
+      description 'Accepts events and puts them on the queue.'
+      metadata { glyph 'app-window' }
+    }
+    queue = queue 'Event Queue' {
+      technology 'Redis'
+      description 'Holds events waiting for delivery.'
+    }
+    worker = container 'Worker' {
+      technology 'Python'
+      description 'Delivers queued events to the partner.'
+      metadata { glyph 'cpu' }
+
+      consumer = component 'Queue Consumer' {
+        technology 'brpop loop'
+        description 'Takes the next event off the queue.'
+      }
+      retrier = component 'Delivery Retry' {
+        technology 'Python'
+        description 'Posts an event, up to 5 attempts with backoff.'
+      }
+      deadletter = component 'Dead Letter Writer' {
+        technology 'Redis list'
+        description 'Parks an event that failed every attempt.'
+      }
+    }
+  }
+  partner = externalSystem 'Partner Webhook' {
+    description 'Receives the delivered events.'
+  }
+
+  producer -> ingest.api 'Posts events' { technology 'HTTP' }
+  ingest.api -> ingest.queue 'Queues events' { technology 'Redis' }
+  ingest.worker -> ingest.queue 'Takes events' { technology 'Redis' }
+  ingest.worker -> partner 'Delivers events' { technology 'HTTPS' }
+
+  ingest.worker.consumer -> ingest.queue 'Takes events' { technology 'Redis' }
+  ingest.worker.consumer -> ingest.worker.retrier 'Hands over an event'
+  ingest.worker.retrier -> partner 'Delivers events' { technology 'HTTPS' }
+  ingest.worker.retrier -> ingest.worker.deadletter 'Hands over a failed event'
+  ingest.worker.deadletter -> ingest.queue 'Pushes to events:dead' { technology 'Redis' }
+}

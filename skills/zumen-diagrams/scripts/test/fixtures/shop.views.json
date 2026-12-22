@@ -1,0 +1,2033 @@
+[
+ {
+  "id": "checkout",
+  "title": "Checkout",
+  "type": "dynamic",
+  "variant": "sequence",
+  "viewOf": null,
+  "direction": "LR",
+  "nodes": [
+   {
+    "id": "customer",
+    "parent": null,
+    "kind": "person",
+    "title": "Customer",
+    "technology": null,
+    "description": "Buys goods from the web shop.",
+    "x": 0,
+    "y": 204,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.webapp",
+    "parent": null,
+    "kind": "container",
+    "title": "Web App",
+    "technology": "React",
+    "description": "Shows the catalogue and the basket in the browser.",
+    "x": 509,
+    "y": 204,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.api",
+    "parent": null,
+    "kind": "container",
+    "title": "API",
+    "technology": "Node.js",
+    "description": "Handles orders, stock and customer accounts.",
+    "x": 1024,
+    "y": 204,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.db",
+    "parent": null,
+    "kind": "database",
+    "title": "Shop Database",
+    "technology": "PostgreSQL",
+    "description": "Keeps orders, products and accounts.",
+    "x": 1543,
+    "y": 0,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "payments",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Payment Provider",
+    "technology": null,
+    "description": "Takes card payments.",
+    "x": 1543,
+    "y": 284,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.jobs",
+    "parent": null,
+    "kind": "queue",
+    "title": "Job Queue",
+    "technology": "Redis",
+    "description": "Holds the background jobs.",
+    "x": 1543,
+    "y": 529,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "step-01",
+    "source": "customer",
+    "target": "shop.webapp",
+    "label": "Opens the basket",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Browses and orders",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      240,
+      272
+     ],
+     [
+      509,
+      272
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-02:loop.01",
+    "source": "shop.webapp",
+    "target": "shop.api",
+    "label": "Adds the item",
+    "technology": "JSON/HTTPS",
+    "relations": [
+     {
+      "title": "Calls",
+      "technology": "JSON/HTTPS"
+     }
+    ],
+    "points": [
+     [
+      749,
+      272
+     ],
+     [
+      1024,
+      272
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-02:loop.02",
+    "source": "shop.api",
+    "target": "shop.db",
+    "label": "Reads the stock",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Reads and writes",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      1224,
+      204
+     ],
+     [
+      1224,
+      144
+     ],
+     [
+      1324,
+      144
+     ],
+     [
+      1324,
+      84
+     ],
+     [
+      1543,
+      84
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-03:alt.01:when.01",
+    "source": "shop.api",
+    "target": "payments",
+    "label": "Charges the card",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Charges cards",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      1243,
+      339
+     ],
+     [
+      1243,
+      373
+     ],
+     [
+      1543,
+      373
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-03:alt.02:when.01",
+    "source": "shop.api",
+    "target": "shop.jobs",
+    "label": "Queues the invoice",
+    "technology": "Redis",
+    "relations": [
+     {
+      "title": "Queues jobs",
+      "technology": "Redis"
+     }
+    ],
+    "points": [
+     [
+      1197,
+      339
+     ],
+     [
+      1197,
+      458
+     ],
+     [
+      1324,
+      458
+     ],
+     [
+      1324,
+      558
+     ],
+     [
+      1543,
+      558
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-04:opt.01",
+    "source": "shop.api",
+    "target": "shop.db",
+    "label": "Applies the coupon",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Reads and writes",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      1264,
+      267
+     ],
+     [
+      1483,
+      267
+     ],
+     [
+      1483,
+      216
+     ],
+     [
+      1589,
+      216
+     ],
+     [
+      1589,
+      135
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-05",
+    "source": "shop.api",
+    "target": "shop.webapp",
+    "label": "Confirms the order",
+    "technology": null,
+    "relations": [],
+    "points": [
+     [
+      1036,
+      339
+     ],
+     [
+      1036,
+      337
+     ],
+     [
+      737,
+      337
+     ],
+     [
+      737,
+      339
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   }
+  ],
+  "flow": [
+   "step-01",
+   {
+    "type": "loop",
+    "title": "for each item",
+    "flow": [
+     "step-02:loop.01",
+     "step-02:loop.02"
+    ]
+   },
+   {
+    "type": "alt",
+    "title": null,
+    "flow": [
+     {
+      "type": "when",
+      "title": "paying by card",
+      "flow": [
+       "step-03:alt.01:when.01"
+      ]
+     },
+     {
+      "type": "when",
+      "title": "paying on invoice",
+      "flow": [
+       "step-03:alt.02:when.01"
+      ]
+     }
+    ]
+   },
+   {
+    "type": "opt",
+    "title": "a coupon is set",
+    "flow": [
+     "step-04:opt.01"
+    ]
+   },
+   "step-05"
+  ],
+  "actors": [
+   "customer",
+   "shop.webapp",
+   "shop.api",
+   "shop.db",
+   "payments",
+   "shop.jobs"
+  ]
+ },
+ {
+  "id": "checkoutPaths",
+  "title": "Checkout paths",
+  "type": "dynamic",
+  "variant": "diagram",
+  "viewOf": null,
+  "direction": "LR",
+  "nodes": [
+   {
+    "id": "customer",
+    "parent": null,
+    "kind": "person",
+    "title": "Customer",
+    "technology": null,
+    "description": "Buys goods from the web shop.",
+    "x": 0,
+    "y": 123,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.webapp",
+    "parent": null,
+    "kind": "container",
+    "title": "Web App",
+    "technology": "React",
+    "description": "Shows the catalogue and the basket in the browser.",
+    "x": 509,
+    "y": 123,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.api",
+    "parent": null,
+    "kind": "container",
+    "title": "API",
+    "technology": "Node.js",
+    "description": "Handles orders, stock and customer accounts.",
+    "x": 1024,
+    "y": 123,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.db",
+    "parent": null,
+    "kind": "database",
+    "title": "Shop Database",
+    "technology": "PostgreSQL",
+    "description": "Keeps orders, products and accounts.",
+    "x": 1530,
+    "y": 0,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "payments",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Payment Provider",
+    "technology": null,
+    "description": "Takes card payments.",
+    "x": 1530,
+    "y": 245,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "step-01",
+    "source": "customer",
+    "target": "shop.webapp",
+    "label": "Opens the basket",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Browses and orders",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      240,
+      191
+     ],
+     [
+      509,
+      191
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-02",
+    "source": "shop.webapp",
+    "target": "shop.api",
+    "label": "Adds the item",
+    "technology": "JSON/HTTPS",
+    "relations": [
+     {
+      "title": "Calls",
+      "technology": "JSON/HTTPS"
+     }
+    ],
+    "points": [
+     [
+      749,
+      191
+     ],
+     [
+      1024,
+      191
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-03",
+    "source": "shop.api",
+    "target": "shop.db",
+    "label": "Reads the stock",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Reads and writes",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      1264,
+      162
+     ],
+     [
+      1392,
+      162
+     ],
+     [
+      1392,
+      99
+     ],
+     [
+      1530,
+      99
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-04",
+    "source": "shop.api",
+    "target": "payments",
+    "label": "Charges the card",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Charges cards",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      1264,
+      232
+     ],
+     [
+      1324,
+      232
+     ],
+     [
+      1324,
+      292
+     ],
+     [
+      1530,
+      292
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-05",
+    "source": "shop.api",
+    "target": "shop.webapp",
+    "label": "Confirms the order",
+    "technology": null,
+    "relations": [],
+    "points": [
+     [
+      1036,
+      258
+     ],
+     [
+      1036,
+      256
+     ],
+     [
+      737,
+      256
+     ],
+     [
+      737,
+      258
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   }
+  ],
+  "flow": [
+   "step-01",
+   "step-02",
+   "step-03",
+   "step-04",
+   "step-05"
+  ],
+  "actors": [
+   "customer",
+   "shop.webapp",
+   "shop.api",
+   "shop.db",
+   "payments"
+  ]
+ },
+ {
+  "id": "checkoutDiagram",
+  "title": "Checkout as paths",
+  "type": "dynamic",
+  "variant": "diagram",
+  "viewOf": null,
+  "direction": "LR",
+  "nodes": [
+   {
+    "id": "customer",
+    "parent": null,
+    "kind": "person",
+    "title": "Customer",
+    "technology": null,
+    "description": "Buys goods from the web shop.",
+    "x": 0,
+    "y": 204,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.webapp",
+    "parent": null,
+    "kind": "container",
+    "title": "Web App",
+    "technology": "React",
+    "description": "Shows the catalogue and the basket in the browser.",
+    "x": 509,
+    "y": 204,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.api",
+    "parent": null,
+    "kind": "container",
+    "title": "API",
+    "technology": "Node.js",
+    "description": "Handles orders, stock and customer accounts.",
+    "x": 1024,
+    "y": 204,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.db",
+    "parent": null,
+    "kind": "database",
+    "title": "Shop Database",
+    "technology": "PostgreSQL",
+    "description": "Keeps orders, products and accounts.",
+    "x": 1543,
+    "y": 0,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "payments",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Payment Provider",
+    "technology": null,
+    "description": "Takes card payments.",
+    "x": 1543,
+    "y": 284,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.jobs",
+    "parent": null,
+    "kind": "queue",
+    "title": "Job Queue",
+    "technology": "Redis",
+    "description": "Holds the background jobs.",
+    "x": 1543,
+    "y": 529,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "step-01",
+    "source": "customer",
+    "target": "shop.webapp",
+    "label": "Opens the basket",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Browses and orders",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      240,
+      272
+     ],
+     [
+      509,
+      272
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-02:loop.01",
+    "source": "shop.webapp",
+    "target": "shop.api",
+    "label": "Adds the item",
+    "technology": "JSON/HTTPS",
+    "relations": [
+     {
+      "title": "Calls",
+      "technology": "JSON/HTTPS"
+     }
+    ],
+    "points": [
+     [
+      749,
+      272
+     ],
+     [
+      1024,
+      272
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-02:loop.02",
+    "source": "shop.api",
+    "target": "shop.db",
+    "label": "Reads the stock",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Reads and writes",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      1224,
+      204
+     ],
+     [
+      1224,
+      144
+     ],
+     [
+      1324,
+      144
+     ],
+     [
+      1324,
+      84
+     ],
+     [
+      1543,
+      84
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-03:alt.01:when.01",
+    "source": "shop.api",
+    "target": "payments",
+    "label": "Charges the card",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Charges cards",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      1243,
+      339
+     ],
+     [
+      1243,
+      373
+     ],
+     [
+      1543,
+      373
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-03:alt.02:when.01",
+    "source": "shop.api",
+    "target": "shop.jobs",
+    "label": "Queues the invoice",
+    "technology": "Redis",
+    "relations": [
+     {
+      "title": "Queues jobs",
+      "technology": "Redis"
+     }
+    ],
+    "points": [
+     [
+      1197,
+      339
+     ],
+     [
+      1197,
+      458
+     ],
+     [
+      1324,
+      458
+     ],
+     [
+      1324,
+      558
+     ],
+     [
+      1543,
+      558
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-04:opt.01",
+    "source": "shop.api",
+    "target": "shop.db",
+    "label": "Applies the coupon",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Reads and writes",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      1264,
+      267
+     ],
+     [
+      1483,
+      267
+     ],
+     [
+      1483,
+      216
+     ],
+     [
+      1589,
+      216
+     ],
+     [
+      1589,
+      135
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-05",
+    "source": "shop.api",
+    "target": "shop.webapp",
+    "label": "Confirms the order",
+    "technology": null,
+    "relations": [],
+    "points": [
+     [
+      1036,
+      339
+     ],
+     [
+      1036,
+      337
+     ],
+     [
+      737,
+      337
+     ],
+     [
+      737,
+      339
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   }
+  ],
+  "flow": [
+   "step-01",
+   {
+    "type": "loop",
+    "title": "for each item",
+    "flow": [
+     "step-02:loop.01",
+     "step-02:loop.02"
+    ]
+   },
+   {
+    "type": "alt",
+    "title": null,
+    "flow": [
+     {
+      "type": "when",
+      "title": "paying by card",
+      "flow": [
+       "step-03:alt.01:when.01"
+      ]
+     },
+     {
+      "type": "when",
+      "title": "paying on invoice",
+      "flow": [
+       "step-03:alt.02:when.01"
+      ]
+     }
+    ]
+   },
+   {
+    "type": "opt",
+    "title": "a coupon is set",
+    "flow": [
+     "step-04:opt.01"
+    ]
+   },
+   "step-05"
+  ],
+  "actors": [
+   "customer",
+   "shop.webapp",
+   "shop.api",
+   "shop.db",
+   "payments",
+   "shop.jobs"
+  ]
+ },
+ {
+  "id": "receipts",
+  "title": "Receipts",
+  "type": "dynamic",
+  "variant": "sequence",
+  "viewOf": null,
+  "direction": "LR",
+  "nodes": [
+   {
+    "id": "shop.api",
+    "parent": null,
+    "kind": "container",
+    "title": "API",
+    "technology": "Node.js",
+    "description": "Handles orders, stock and customer accounts.",
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.worker",
+    "parent": null,
+    "kind": "container",
+    "title": "Worker",
+    "technology": "Node.js",
+    "description": "Sends receipts and updates stock in the background.",
+    "x": 0,
+    "y": 402,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.jobs",
+    "parent": null,
+    "kind": "queue",
+    "title": "Job Queue",
+    "technology": "Redis",
+    "description": "Holds the background jobs.",
+    "x": 517,
+    "y": 58,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.db",
+    "parent": null,
+    "kind": "database",
+    "title": "Shop Database",
+    "technology": "PostgreSQL",
+    "description": "Keeps orders, products and accounts.",
+    "x": 517,
+    "y": 361,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "mailer",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Email Service",
+    "technology": null,
+    "description": "Delivers receipts by email.",
+    "x": 517,
+    "y": 644,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "step-01",
+    "source": "shop.api",
+    "target": "shop.jobs",
+    "label": "Queues the receipt",
+    "technology": "Redis",
+    "relations": [
+     {
+      "title": "Queues jobs",
+      "technology": "Redis"
+     }
+    ],
+    "points": [
+     [
+      240,
+      81
+     ],
+     [
+      374,
+      81
+     ],
+     [
+      374,
+      111
+     ],
+     [
+      517,
+      111
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-02:par.01",
+    "source": "shop.worker",
+    "target": "shop.jobs",
+    "label": "Takes the job",
+    "technology": "Redis",
+    "relations": [
+     {
+      "title": "Takes jobs",
+      "technology": "Redis"
+     }
+    ],
+    "points": [
+     [
+      222,
+      402
+     ],
+     [
+      222,
+      301
+     ],
+     [
+      529,
+      301
+     ],
+     [
+      529,
+      193
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-02:par.02",
+    "source": "shop.worker",
+    "target": "shop.db",
+    "label": "Updates the stock",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Updates stock",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      240,
+      460
+     ],
+     [
+      373,
+      460
+     ],
+     [
+      373,
+      439
+     ],
+     [
+      517,
+      439
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-03:alt.01:when.01",
+    "source": "shop.worker",
+    "target": "mailer",
+    "label": "Sends the receipt",
+    "technology": "SMTP",
+    "relations": [
+     {
+      "title": "Sends receipts",
+      "technology": "SMTP"
+     }
+    ],
+    "points": [
+     [
+      195,
+      537
+     ],
+     [
+      195,
+      609
+     ],
+     [
+      300,
+      609
+     ],
+     [
+      300,
+      684
+     ],
+     [
+      517,
+      684
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "step-03:alt.02:else.01",
+    "source": "shop.worker",
+    "target": "shop.db",
+    "label": "Keeps the receipt",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Updates stock",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      240,
+      515
+     ],
+     [
+      457,
+      515
+     ],
+     [
+      457,
+      528
+     ],
+     [
+      531,
+      528
+     ],
+     [
+      531,
+      496
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   }
+  ],
+  "flow": [
+   "step-01",
+   {
+    "type": "par",
+    "title": null,
+    "flow": [
+     "step-02:par.01",
+     "step-02:par.02"
+    ]
+   },
+   {
+    "type": "alt",
+    "title": null,
+    "flow": [
+     {
+      "type": "when",
+      "title": "the address is known",
+      "flow": [
+       "step-03:alt.01:when.01"
+      ]
+     },
+     {
+      "type": "else",
+      "title": null,
+      "flow": [
+       "step-03:alt.02:else.01"
+      ]
+     }
+    ]
+   }
+  ],
+  "actors": [
+   "shop.api",
+   "shop.worker",
+   "shop.jobs",
+   "shop.db",
+   "mailer"
+  ]
+ },
+ {
+  "id": "context",
+  "title": "System Context",
+  "type": "element",
+  "variant": "diagram",
+  "viewOf": null,
+  "direction": "TB",
+  "nodes": [
+   {
+    "id": "customer",
+    "parent": null,
+    "kind": "person",
+    "title": "Customer",
+    "technology": null,
+    "description": "Buys goods from the web shop.",
+    "x": 175,
+    "y": 0,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop",
+    "parent": null,
+    "kind": "softwareSystem",
+    "title": "Web Shop",
+    "technology": null,
+    "description": "Lets customers browse, order and pay.",
+    "x": 175,
+    "y": 293,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "payments",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Payment Provider",
+    "technology": null,
+    "description": "Takes card payments.",
+    "x": 0,
+    "y": 586,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "mailer",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Email Service",
+    "technology": null,
+    "description": "Delivers receipts by email.",
+    "x": 350,
+    "y": 586,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "m645my",
+    "source": "customer",
+    "target": "shop",
+    "label": "Buys goods",
+    "technology": null,
+    "relations": [
+     {
+      "title": "Browses and orders",
+      "technology": "HTTPS"
+     },
+     {
+      "title": "Buys goods",
+      "technology": null
+     }
+    ],
+    "points": [
+     [
+      295,
+      135
+     ],
+     [
+      295,
+      293
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "1iwu6fb",
+    "source": "shop",
+    "target": "payments",
+    "label": "Charges cards",
+    "technology": null,
+    "relations": [
+     {
+      "title": "Charges cards",
+      "technology": "HTTPS"
+     },
+     {
+      "title": "Charges cards",
+      "technology": null
+     }
+    ],
+    "points": [
+     [
+      255,
+      428
+     ],
+     [
+      255,
+      503
+     ],
+     [
+      165,
+      503
+     ],
+     [
+      165,
+      586
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "o2oqsw",
+    "source": "shop",
+    "target": "mailer",
+    "label": "Sends receipts",
+    "technology": null,
+    "relations": [
+     {
+      "title": "Sends receipts",
+      "technology": "SMTP"
+     },
+     {
+      "title": "Sends receipts",
+      "technology": null
+     }
+    ],
+    "points": [
+     [
+      335,
+      428
+     ],
+     [
+      335,
+      503
+     ],
+     [
+      425,
+      503
+     ],
+     [
+      425,
+      586
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   }
+  ],
+  "flow": null,
+  "actors": null
+ },
+ {
+  "id": "containers",
+  "title": "Containers",
+  "type": "element",
+  "variant": "diagram",
+  "viewOf": "shop",
+  "direction": "TB",
+  "nodes": [
+   {
+    "id": "customer",
+    "parent": null,
+    "kind": "person",
+    "title": "Customer",
+    "technology": null,
+    "description": "Buys goods from the web shop.",
+    "x": 360,
+    "y": 0,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop",
+    "parent": null,
+    "kind": "softwareSystem",
+    "title": "Web Shop",
+    "technology": null,
+    "description": "Lets customers browse, order and pay.",
+    "x": 8,
+    "y": 241,
+    "w": 982,
+    "h": 822,
+    "compound": true,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.webapp",
+    "parent": "shop",
+    "kind": "container",
+    "title": "Web App",
+    "technology": "React",
+    "description": "Shows the catalogue and the basket in the browser.",
+    "x": 360,
+    "y": 302,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.worker",
+    "parent": "shop",
+    "kind": "container",
+    "title": "Worker",
+    "technology": "Node.js",
+    "description": "Sends receipts and updates stock in the background.",
+    "x": 710,
+    "y": 302,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.api",
+    "parent": "shop",
+    "kind": "container",
+    "title": "API",
+    "technology": "Node.js",
+    "description": "Handles orders, stock and customer accounts.",
+    "x": 370,
+    "y": 595,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "mailer",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Email Service",
+    "technology": null,
+    "description": "Delivers receipts by email.",
+    "x": 1030,
+    "y": 595,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.db",
+    "parent": "shop",
+    "kind": "database",
+    "title": "Shop Database",
+    "technology": "PostgreSQL",
+    "description": "Keeps orders, products and accounts.",
+    "x": 173,
+    "y": 888,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "shop.jobs",
+    "parent": "shop",
+    "kind": "queue",
+    "title": "Job Queue",
+    "technology": "Redis",
+    "description": "Holds the background jobs.",
+    "x": 647,
+    "y": 888,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "primary",
+     "opacity": 15
+    }
+   },
+   {
+    "id": "payments",
+    "parent": null,
+    "kind": "externalSystem",
+    "spec": {
+     "color": "muted",
+     "glyph": null,
+     "notation": null
+    },
+    "title": "Payment Provider",
+    "technology": null,
+    "description": "Takes card payments.",
+    "x": 1030,
+    "y": 888,
+    "w": 240,
+    "h": 135,
+    "compound": false,
+    "icon": null,
+    "style": {
+     "color": "muted",
+     "opacity": 15
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "ps5e8l",
+    "source": "customer",
+    "target": "shop.webapp",
+    "label": "Browses and orders",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Browses and orders",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      480,
+      135
+     ],
+     [
+      480,
+      302
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "e7atk3",
+    "source": "shop.webapp",
+    "target": "shop.api",
+    "label": "Calls",
+    "technology": "JSON/HTTPS",
+    "relations": [
+     {
+      "title": "Calls",
+      "technology": "JSON/HTTPS"
+     }
+    ],
+    "points": [
+     [
+      482,
+      437
+     ],
+     [
+      482,
+      595
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "w1beic",
+    "source": "shop.api",
+    "target": "shop.db",
+    "label": "Reads and writes",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Reads and writes",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      445,
+      730
+     ],
+     [
+      445,
+      805
+     ],
+     [
+      344,
+      805
+     ],
+     [
+      344,
+      888
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "bnrhnq",
+    "source": "shop.api",
+    "target": "shop.jobs",
+    "label": "Queues jobs",
+    "technology": "Redis",
+    "relations": [
+     {
+      "title": "Queues jobs",
+      "technology": "Redis"
+     }
+    ],
+    "points": [
+     [
+      553,
+      730
+     ],
+     [
+      553,
+      806
+     ],
+     [
+      697,
+      806
+     ],
+     [
+      697,
+      888
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "8h5au2",
+    "source": "shop.worker",
+    "target": "shop.db",
+    "label": "Updates stock",
+    "technology": "SQL",
+    "relations": [
+     {
+      "title": "Updates stock",
+      "technology": "SQL"
+     }
+    ],
+    "points": [
+     [
+      710,
+      417
+     ],
+     [
+      655,
+      417
+     ],
+     [
+      655,
+      595
+     ],
+     [
+      245,
+      595
+     ],
+     [
+      245,
+      888
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "1vpv2tk",
+    "source": "shop.worker",
+    "target": "shop.jobs",
+    "label": "Takes jobs",
+    "technology": "Redis",
+    "relations": [
+     {
+      "title": "Takes jobs",
+      "technology": "Redis"
+     }
+    ],
+    "points": [
+     [
+      823,
+      437
+     ],
+     [
+      823,
+      658
+     ],
+     [
+      775,
+      658
+     ],
+     [
+      775,
+      888
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "1ygm6dt",
+    "source": "shop.api",
+    "target": "payments",
+    "label": "Charges cards",
+    "technology": "HTTPS",
+    "relations": [
+     {
+      "title": "Charges cards",
+      "technology": "HTTPS"
+     }
+    ],
+    "points": [
+     [
+      610,
+      712
+     ],
+     [
+      1042,
+      712
+     ],
+     [
+      1042,
+      888
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   },
+   {
+    "id": "1wiyo5k",
+    "source": "shop.worker",
+    "target": "mailer",
+    "label": "Sends receipts",
+    "technology": "SMTP",
+    "relations": [
+     {
+      "title": "Sends receipts",
+      "technology": "SMTP"
+     }
+    ],
+    "points": [
+     [
+      903,
+      437
+     ],
+     [
+      903,
+      513
+     ],
+     [
+      1069,
+      513
+     ],
+     [
+      1069,
+      595
+     ]
+    ],
+    "style": {
+     "color": "gray"
+    }
+   }
+  ],
+  "flow": null,
+  "actors": null
+ }
+]

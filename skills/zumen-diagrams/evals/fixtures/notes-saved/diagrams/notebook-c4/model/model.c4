@@ -1,0 +1,28 @@
+model {
+  reader = person 'Reader' {
+    description 'Keeps and reads personal notes.'
+  }
+  notebook = softwareSystem 'Notes' {
+    description 'Stores notes and shares them by link.'
+    webapp = container 'Web App' {
+      technology 'Vue'
+      description 'Edits and shows notes in the browser.'
+    }
+    api = container 'Notes API' {
+      technology 'Go'
+      description 'Saves notes and answers share links.'
+    }
+    db = database 'Notes Database' {
+      technology 'PostgreSQL'
+      description 'Keeps notes and share links.'
+    }
+  }
+  mail = externalSystem 'Mail Service' {
+    description 'Sends share links by email.'
+  }
+
+  reader -> notebook.webapp 'Writes notes' { technology 'HTTPS' }
+  notebook.webapp -> notebook.api 'Calls' { technology 'JSON/HTTPS' }
+  notebook.api -> notebook.db 'Reads and writes' { technology 'SQL' }
+  notebook.api -> mail 'Sends links' { technology 'HTTPS' }
+}

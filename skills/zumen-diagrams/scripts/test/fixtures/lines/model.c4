@@ -1,0 +1,16 @@
+specification {
+  element thing { style { size small; sizing fixed } }
+}
+model {
+  a = thing 'A'
+  b = thing 'B'
+  c = thing 'C'
+  a -> b 'Plain' { technology 'X' }
+  a -> c 'Dotted' { style { line dotted } }
+}
+views {
+  view all {
+    include *
+    autoLayout TopBottom
+  }
+}

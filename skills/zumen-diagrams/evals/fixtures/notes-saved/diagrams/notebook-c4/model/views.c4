@@ -1,0 +1,12 @@
+views {
+  view context {
+    title 'Notebook: context'
+    include reader, notebook, mail
+    autoLayout TopBottom
+  }
+  view containers of notebook {
+    title 'Containers'
+    include *
+    autoLayout TopBottom
+  }
+}

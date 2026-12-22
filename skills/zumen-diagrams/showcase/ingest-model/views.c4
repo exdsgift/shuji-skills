@@ -1,0 +1,33 @@
+views {
+  view context {
+    title 'Event Ingest: system context'
+    include producer, ingest, partner
+    autoLayout LeftRight
+  }
+  view retry of ingest.worker {
+    title 'Worker: how a request is retried'
+    include ingest.worker.*, ingest.queue, partner
+    autoLayout LeftRight
+  }
+  dynamic view retry_flow {
+    title 'Event Ingest: how a request is retried'
+    variant sequence
+    ingest.worker.consumer -> ingest.queue 'Takes the next event' { technology 'Redis' }
+    ingest.worker.consumer -> ingest.worker.retrier 'Hands over the event'
+    loop 'up to 5 attempts' {
+      ingest.worker.retrier -> partner 'Delivers events' { technology 'HTTPS' }
+      alt {
+        when 'partner answers with success' {
+          ingest.worker.retrier -> ingest.worker.consumer 'Reports delivered'
+        }
+        when 'error or timeout' {
+          ingest.worker.retrier -> ingest.worker.retrier 'Waits 2, 4, 8, 16 seconds'
+        }
+      }
+    }
+    opt 'every attempt failed' {
+      ingest.worker.retrier -> ingest.worker.deadletter 'Hands over the event'
+      ingest.worker.deadletter -> ingest.queue 'Pushes to events:dead' { technology 'Redis' }
+    }
+  }
+}

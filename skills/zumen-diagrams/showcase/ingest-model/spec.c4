@@ -1,0 +1,11 @@
+specification {
+  element person { style { shape person; size small; sizing fixed } }
+  element softwareSystem { style { size small; sizing fixed } }
+  element externalSystem { style { color muted; size small; sizing fixed } }
+  element container { style { size small; sizing fixed } }
+  element database { style { shape cylinder; size small; sizing fixed } }
+  element queue { style { shape queue; size small; sizing fixed } }
+  element component { style { size small; sizing fixed } }
+  deploymentNode environment
+  deploymentNode node
+}

@@ -1,0 +1,16 @@
+services:
+  api:
+    build: ./api
+    ports:
+      - "3000:3000"
+    depends_on:
+      - queue
+  worker:
+    build: ./worker
+    environment:
+      QUEUE_URL: redis://queue:6379
+      PARTNER_URL: https://hooks.partner.example/events
+    depends_on:
+      - queue
+  queue:
+    image: redis:7

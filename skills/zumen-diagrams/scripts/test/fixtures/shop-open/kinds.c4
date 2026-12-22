@@ -1,0 +1,17 @@
+specification {
+  color pink #FF2D55
+
+  element mlModel {
+    notation 'ML Model'
+    metadata { glyph 'brain' }
+    style { color green; size small; sizing fixed }
+  }
+  element pipeline {
+    notation 'Data Pipeline'
+    metadata { glyph 'workflow' }
+    style { color pink; size small; sizing fixed }
+  }
+  element widget {
+    style { size small; sizing fixed }
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "shopfront-backend", "dependencies": { "express": "^4.19.0", "pg": "^8.11.0", "lodash": "^4.17.21", "shopfront-money": "file:../libs/money" } }

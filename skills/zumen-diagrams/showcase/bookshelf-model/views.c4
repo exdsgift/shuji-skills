@@ -1,0 +1,7 @@
+views {
+  deployment view production {
+    title 'Bookshelf: what runs in the cluster'
+    include prod, prod.**
+    autoLayout LeftRight
+  }
+}

@@ -1,0 +1,51 @@
+model {
+  customer = person 'Customer' {
+    description 'Buys goods from the web shop.'
+  }
+  shop = softwareSystem 'Web Shop' {
+    description 'Lets customers browse, order and pay.'
+    webapp = container 'Web App' {
+      technology 'React'
+      description 'Shows the catalogue and the basket in the browser.'
+    }
+    api = container 'API' {
+      technology 'Node.js'
+      description 'Handles orders, stock and customer accounts.'
+    }
+    db = database 'Shop Database' {
+      technology 'PostgreSQL'
+      description 'Keeps orders, products and accounts.'
+    }
+    jobs = queue 'Job Queue' {
+      technology 'Redis'
+      description 'Holds the background jobs.'
+    }
+  }
+  payments = externalSystem 'Payment Provider' {
+    description 'Takes card payments.'
+  }
+  mailer = externalSystem 'Email Service' {
+    description 'Delivers receipts by email.'
+  }
+
+  customer -> shop.webapp 'Browses and orders' { technology 'HTTPS' }
+  shop.webapp -> shop.api 'Calls' { technology 'JSON/HTTPS' }
+  shop.api -> shop.db 'Reads and writes' { technology 'SQL' }
+  shop.api -> shop.jobs 'Queues jobs' { technology 'Redis' }
+  shop.api -> payments 'Charges cards' { technology 'HTTPS' }
+  customer -> shop 'Buys goods'
+  shop -> payments 'Charges cards'
+  shop -> mailer 'Sends receipts'
+}
+views {
+  view context {
+    title 'System Context'
+    include customer, shop, payments, mailer
+    autoLayout TopBottom
+  }
+  view containers of shop {
+    title 'Containers'
+    include *
+    autoLayout TopBottom
+  }
+}

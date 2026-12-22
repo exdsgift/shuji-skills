@@ -3,6 +3,10 @@
 What changed in bento-diagrams, newest first. There are no version numbers: each push to `main` is a release, and
 `npx skills update` or `claude plugin update shuji@shuji` brings it.
 
+## 2026-12-22
+
+- C4 diagram requests now go to the new zumen-diagrams skill, which draws them from a LikeC4 model; the description says so.
+
 ## 2026-12-19
 
 - Before drawing, the agent settles who reads the diagram, the question it answers, the scope and what to leave out. It asks

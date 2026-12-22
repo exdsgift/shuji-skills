@@ -1,0 +1,12 @@
+views {
+  view context {
+    title 'Shopfront: system context'
+    include customer, shop, payments, mailer
+    autoLayout TopBottom
+  }
+  view containers of shop {
+    title 'Containers'
+    include *
+    autoLayout TopBottom
+  }
+}

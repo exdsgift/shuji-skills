@@ -6,7 +6,8 @@ abstract: >-
   Portable skills for coding agents in the Agent Skills format: bento-diagrams draws engineering diagrams in Apple's
   system look as one draw.io file for both themes, checked for overlaps; sumi-diagrams writes Mermaid diagrams and
   charts rendered by Pele as one themeable SVG, checked for syntax, overlaps and size, and diagrams of a change for
-  pull requests.
+  pull requests; zumen-diagrams draws C4 architecture diagrams from a LikeC4 model in the bento look, laid
+  out by LikeC4 and checked on geometry.
 authors:
   - given-names: Gabriele
     family-names: Durante
@@ -21,5 +22,7 @@ keywords:
   - diagrams
   - draw.io
   - Mermaid
+  - C4
+  - LikeC4
   - Pele
   - pull requests
